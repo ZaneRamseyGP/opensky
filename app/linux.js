@@ -439,15 +439,28 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
       return window && { pid: window.pid, address: window.address };
     },
     // Without a window, the one before Opensky's gets the keyboard. A window
-    // comes from activeWindow, which checks its address.
+    // comes from activeWindow, which checks its address. False means that there
+    // is no other window to give it to.
     async release(signal, window) {
-      if (hypr)
+      if (!hypr) return;
+      try {
         await script(
           giveBack(
             window ? `window = "address:${window.address}"` : "last = true",
           ),
           signal,
         );
+      } catch (err) {
+        // Hyprland also refuses when Opensky's own windows are the only ones.
+        let others = true;
+        try {
+          others = JSON.parse(await exec("hyprctl", ["-j", "clients"])).some(
+            (w) => w.pid !== process.pid,
+          );
+        } catch {}
+        if (others) throw err;
+        return false;
+      }
     },
     ...(hypr && {
       steady: () => script(barRules),

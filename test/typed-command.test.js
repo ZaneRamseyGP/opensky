@@ -166,7 +166,7 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
     fs.readFileSync(main, "utf8") +
       `
       bar=fakeBar;
-      visibility={park(){},restore(){}};
+      visibility={park(){},restore(){},...fakeBar.options.visibility};
       if (!fakeBar.options.media) guard.read=async()=>"same";
       if (fakeBar.options.foreground || fakeBar.options.frontWindow) {
         config = { oneWindow:true, reviewMode:"all", shareControls:true };
@@ -282,6 +282,49 @@ test("a late typed command failure cannot stop its replacement", async (t) => {
   await third;
   assert.deepEqual(errors, ["current", "current after restart"]);
 });
+
+// Hyprland has nobody to give the keyboard to on an empty desktop. The bar kept
+// it, and that looked like the person taking over.
+for (const others of [true, false])
+  test(
+    others
+      ? "on Hyprland, the bar stays while another window takes the keyboard"
+      : "on Hyprland, the bar lets go by itself when no other window is open",
+    async (t) => {
+      const steps = [];
+      let focused = true;
+      class Client {
+        async ask() {
+          steps.push(focused ? "asked too early" : "asked");
+        }
+        close() {}
+      }
+      const driver = {
+        hypr: true,
+        async release() {
+          steps.push("release");
+          if (!others) return false;
+          focused = false;
+        },
+      };
+      const command = loadCommand(t, Client, driver, () => ({ x: 0, y: 0 }), {
+        visibility: {
+          hide() {
+            steps.push("hide");
+            focused = false;
+          },
+          reveal: () => steps.push("reveal"),
+        },
+      });
+      command.bar.isFocused = () => focused;
+      t.after(() => command.stop());
+      await command({}, "Describe this picture");
+      assert.deepEqual(
+        steps,
+        others ? ["release", "asked"] : ["release", "hide", "reveal", "asked"],
+      );
+    },
+  );
 
 // On Plasma the choice of a screen takes the keyboard. That looked like the
 // person taking over, and Carry on only opened the same choice again.

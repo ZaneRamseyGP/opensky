@@ -393,6 +393,17 @@ test("meta maps to logo for wtype on Hyprland and stays super for xdotool on X11
   ]);
 });
 
+test("Hyprland says when no other window can take the keyboard", async () => {
+  const run = (clients) =>
+    linux(hypr, async (file, args) =>
+      args[0] === "dispatch" ? "no window" : clients,
+    ).release();
+  assert.equal(await run("[]"), false);
+  assert.equal(await run(JSON.stringify([{ pid: process.pid }])), false);
+  await assert.rejects(run('[{"pid":1}]'), /rejected the action/);
+  await assert.rejects(run("not json"), /rejected the action/);
+});
+
 test("Hyprland rechecks the native target after a slow final guard", async () => {
   const { signal } = new AbortController();
   const native = { pid: process.pid + 32, address: "0x123", xwayland: false };

@@ -1755,7 +1755,11 @@ async function release() {
   }
   handedBack = performance.now();
   if (driver.hypr) {
-    await driver.release();
+    // With no other window open, only hiding the bar makes it let go.
+    if ((await driver.release()) === false) {
+      visibility.hide();
+      visibility.reveal();
+    }
     // The bar hears about it a little later. Until then, it wouldn't hide, and
     // it would be in the picture.
     for (let i = 0; i < 25 && !bar.isDestroyed() && bar.isFocused(); i++)
