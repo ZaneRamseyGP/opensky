@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Opensky Local
+Comment=Watch a live area, follow spoken directions and review desktop actions locally
+Exec=@HOME@/.local/bin/opensky
+Icon=@REPO@/assets/icon.png
+Terminal=false
+Categories=Utility;Accessibility;
+Keywords=Skydive;Opensky Live;Voice;Assistant;Speech;Desktop;Video;Local AI;OCR;
+StartupNotify=false
+Actions=Stop;Quit;
+
+[Desktop Action Stop]
+Name=Stop and hide
+Exec=@HOME@/.local/bin/opensky --stop
+
+[Desktop Action Quit]
+Name=Quit and release models
+Exec=@HOME@/.local/bin/opensky --quit

@@ -1,0 +1,220 @@
+#!/usr/bin/python
+"""Supervise the dedicated local Opensky session, including both inference servers."""
+from contextlib import ExitStack, closing
+import fcntl
+import http.client
+import json
+import os
+from pathlib import Path
+import signal
+import select
+import socket
+import resource
+import subprocess
+import sys
+import time
+
+home = Path.home()
+# This file can be linked into ~/.local/bin. The rest is found from where it really is.
+app = Path(__file__).resolve().parents[1]
+electron = app.parent / "node_modules/electron/dist/electron"
+data = home / ".local/share/opensky-local"
+cancel_startup = data / "cancel-startup"
+servers = [(8086, app / "vision/serve"), (8178, app / "speech/serve")]
+command_line = (electron, "--ozone-platform=x11", f"--user-data-dir={data / 'profile'}",
+                app, *sys.argv[1:], *(["--stop"] if "--quit" in sys.argv[1:] else []))
+# How a service says that its program or model isn't installed. The app runs without it.
+NOT_INSTALLED = 3
+silent = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+children = []
+stopping = False
+
+
+def stop(*_):
+    global stopping
+    stopping = True
+
+
+def report(message):
+    print(message, file=sys.stderr)
+    try:
+        subprocess.run(["/usr/bin/notify-send", "Opensky", message], timeout=2,
+                       stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
+def start(*command, listener=None):
+    # Bind ownership stays with the supervisor until every child has stopped.
+    # Only a server receives its own fd. Electron receives no listener.
+    env = os.environ.copy()
+    fds = ()
+    if listener is not None:
+        fd = listener.fileno()
+        fds = (fd,)
+        env["OPENSKY_LISTEN_FD"] = str(fd)
+    else:
+        env["OPENSKY_STARTING_SPEECH"] = "1"
+    process = subprocess.Popen(command, start_new_session=True, env=env, pass_fds=fds, **silent)
+    children.append(process)
+    return process
+
+
+def reserve(sockets, port):
+    listener = sockets.enter_context(socket.socket())
+    if listener.fileno() < 3:
+        # Protect the listening descriptor when standard I/O was closed.
+        dup = fcntl.fcntl(listener, fcntl.F_DUPFD_CLOEXEC, 3)
+        listener = sockets.enter_context(socket.socket(fileno=dup))
+    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        listener.bind(("127.0.0.1", port))
+        listener.listen(16)
+    except OSError as exc:
+        raise RuntimeError(f"Local port {port} is busy. Close its other service first.") from exc
+    return listener
+
+
+def probe(port):
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=0.6)
+    try:
+        conn.request("GET", "/health")
+        return conn
+    except BaseException:
+        conn.close()
+        raise
+
+
+def ready(conn):
+    try:
+        response = conn.getresponse()
+        data = json.loads(response.read(8192)) if response.status == 200 else None
+        return isinstance(data, dict) and data.get("status") == "ok"
+    except (OSError, ValueError, http.client.HTTPException):
+        return False
+    finally:
+        conn.close()
+
+
+def cleanup():
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        for child in reversed(children):
+            try:
+                os.killpg(child.pid, sig)
+            except ProcessLookupError:
+                pass
+        deadline = time.monotonic() + 4
+        for child in children:
+            try:
+                child.wait(timeout=max(0, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                pass
+
+
+def forward(lock):
+    # Wait for Electron's actual single-instance socket, not just its process.
+    lock.seek(0)
+    pid = lock.read(32).strip()
+    if not (pid.isdecimal() and Path("/proc", pid).is_dir()
+            and (data / "profile/SingletonSocket").is_socket()):
+        if "--stop" in sys.argv[1:] or "--quit" in sys.argv[1:]:
+            # The supervisor polls this while the models and Electron load.
+            # No user session exists yet, so cancel the startup altogether.
+            cancel_startup.touch(mode=0o600)
+            return 0
+        report("Opensky is starting. Try again shortly.")
+        return 1
+    try:
+        return subprocess.run(command_line, timeout=10, **silent).returncode
+    except (OSError, subprocess.TimeoutExpired):
+        report("Opensky could not reach its open window.")
+        return 1
+
+
+def supervise(lock, sockets):
+    # Reserve both addresses before starting any process. An early request
+    # waits on our kernel queue, never on an independently bound service.
+    listeners = {port: reserve(sockets, port) for port, _ in servers}
+    for port, command in servers:
+        if stopping or cancel_startup.exists():
+            return 0
+        start(command, listener=listeners[port])
+    deadline = time.monotonic() + 120
+    with ExitStack() as probes:
+        # One outstanding, ordinary health check per service. Watch the
+        # socket for an answer so startup never blocks cancellation or fills
+        # the queue with new checks while the speech model is loading.
+        pending = {port: probes.enter_context(closing(probe(port))) for port, _ in servers}
+        if stopping or cancel_startup.exists():
+            return 0
+        ui = start(*command_line)
+        lock.write(str(ui.pid))
+        lock.flush()
+        while not stopping:
+            if cancel_startup.exists():
+                return 0
+            if ui.poll() is not None:
+                return ui.returncode
+            for (port, _), proc in zip(servers, children):
+                if port not in listeners or proc.poll() is None:
+                    continue
+                if proc.returncode == NOT_INSTALLED and port in pending:
+                    # Refuse connections from now on, so that nobody waits for an answer.
+                    pending.pop(port).close()
+                    listener = listeners.pop(port)
+                    listener.shutdown(socket.SHUT_RDWR)
+                    listener.close()
+                else:
+                    raise RuntimeError(f"Local service on port {port} stopped unexpectedly.")
+            if pending:
+                if time.monotonic() >= deadline:
+                    raise RuntimeError("Local services did not become ready within two minutes.")
+                for port, conn in list(pending.items()):
+                    if select.select([conn.sock], [], [], 0)[0]:
+                        if ready(conn):
+                            del pending[port]
+                        else:
+                            pending[port] = probes.enter_context(closing(probe(port)))
+            time.sleep(0.05 if pending else 0.25)
+    return 0
+
+
+def main():
+    os.umask(0o077)
+    resource.setrlimit(resource.RLIMIT_CORE, (0,0))
+    # The local profile needs no cloud credentials. Avoid passing unrelated
+    # CLI keys and injected runtimes to the UI or its model workers.
+    for name in list(os.environ):
+        if name.endswith(("_API_KEY","_ACCESS_TOKEN","_AUTH_TOKEN")) or name in {
+                "OPENSKY_LISTEN_FD","OPENSKY_STARTING_SPEECH",
+                "ELECTRON_RUN_AS_NODE","NODE_OPTIONS","OPENAI_BASE_URL","OPENSKY_CUSTOM_BASE_URL"}:
+            os.environ.pop(name,None)
+    local = ",".join(filter(None,(os.environ.get("NO_PROXY",os.environ.get("no_proxy","")),"127.0.0.1","localhost","::1")))
+    os.environ.update(NO_PROXY=local,no_proxy=local)
+    os.environ.update(OPENSKY_STUDIO_PORT="8086", OPENSKY_WHISPER_PORT="8178",
+                      PATH=f"{home}/.local/bin:" + os.environ.get("PATH", "/usr/bin"))
+    data.mkdir(parents=True, exist_ok=True)
+    with (data / "session.lock").open("a+") as lock, ExitStack() as sockets:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return forward(lock)
+        lock.truncate(0)
+        cancel_startup.unlink(missing_ok=True)
+        if any(arg in sys.argv[1:] for arg in ("--stop","--quit")):
+            return 0
+        for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            signal.signal(sig, stop)
+        try:
+            return supervise(lock, sockets)
+        except (OSError, RuntimeError) as error:
+            report(str(error))
+            return 1
+        finally:
+            lock.truncate(0)
+            cleanup()
+            cancel_startup.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
