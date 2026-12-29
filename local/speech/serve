@@ -1,0 +1,13 @@
+#!/usr/bin/bash
+set -eu
+# Do not give an external dirname a copy of the inherited listener.
+case "$0" in */*) cd -- "${0%/*}" ;; esac
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONNOUSERSITE=1
+if [[ -x ../benchmarks/venv/bin/python && -r models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/encoder.int8.onnx ]]; then
+    exec ../benchmarks/venv/bin/python -B server-fast.py --parakeet
+fi
+if [[ ! -r libspeech.so || ! -r $HOME/.local/share/voxtype/models/ggml-base.en.bin ]]; then
+    echo "Local speech isn't installed. See local/BUILD.md." >&2
+    exit 3 # The launcher goes on without it.
+fi
+exec /usr/bin/python -B server-fast.py
