@@ -1,0 +1,490 @@
+[
+  {
+    "id": "T01",
+    "title": "Larkspur Tool Library",
+    "prompt": "From this website, how long can I keep a borrowed electric sander?",
+    "path": [
+      [
+        "Workshop access",
+        "Loan periods",
+        "Power tool catalogue",
+        "Membership levels"
+      ]
+    ],
+    "route": [
+      "Loan periods"
+    ],
+    "facts": [
+      "Hand tools are due back after two weeks.",
+      "Members may keep a cordless drill for five days.",
+      "Electric sanders have a three-day loan period.",
+      "Workshop equipment stays on site."
+    ],
+    "needle": "three-day"
+  },
+  {
+    "id": "T02",
+    "title": "Silver Rung Climbing Centre",
+    "prompt": "On this site, what colour tape marks the easiest bouldering problems?",
+    "path": [
+      [
+        "First visit",
+        "Wall map",
+        "Coaching",
+        "Grading key"
+      ]
+    ],
+    "route": [
+      "Grading key"
+    ],
+    "facts": [
+      "The easiest roped climbs have yellow tags.",
+      "Beginners can identify the easiest bouldering problems by mint green tape.",
+      "The hardest bouldering problems use purple tape.",
+      "Orange dots indicate a finishing hold."
+    ],
+    "needle": "mint green"
+  },
+  {
+    "id": "T03",
+    "title": "Bower Street Radio",
+    "prompt": "What frequency should I tune to for the valley relay according to this site?",
+    "path": [
+      [
+        "Reception guide",
+        "Programme listings",
+        "Studio locations",
+        "Broadcast archive"
+      ]
+    ],
+    "route": [
+      "Reception guide"
+    ],
+    "facts": [
+      "Our main transmitter broadcasts on 94.2 MHz.",
+      "The coast relay can be heard on 102.5 MHz.",
+      "Listeners in the valley should tune to the relay at 88.7 MHz.",
+      "Our Sunday programme is repeated at noon."
+    ],
+    "needle": "88.7 MHz"
+  },
+  {
+    "id": "T04",
+    "title": "Fenlight Film Circle",
+    "prompt": "How many films does a standard season pass cover on this website?",
+    "path": [
+      [
+        "Screening calendar",
+        "Individual tickets",
+        "Pass benefits",
+        "Venue information"
+      ]
+    ],
+    "route": [
+      "Pass benefits"
+    ],
+    "facts": [
+      "The full season includes twelve screenings.",
+      "Students get six screenings with a reduced pass.",
+      "A standard season pass includes nine films.",
+      "The festival weekend has four shows."
+    ],
+    "needle": "nine films"
+  },
+  {
+    "id": "T05",
+    "title": "Gannet Sound Ferries",
+    "prompt": "Where does the last boat to Puffin Island leave from on this site?",
+    "path": [
+      [
+        "Island walks",
+        "Sailing timetable",
+        "Terminal facilities",
+        "Fleet details"
+      ]
+    ],
+    "route": [
+      "Sailing timetable"
+    ],
+    "facts": [
+      "The first sailing to Puffin Island leaves from Dock Two.",
+      "The last boat to Seal Rock departs from Dock Four.",
+      "The last Puffin Island sailing leaves from Dock Seven.",
+      "The return journey ends at Dock One."
+    ],
+    "needle": "Dock Seven"
+  },
+  {
+    "id": "T06",
+    "title": "Arrowfield Chess Union",
+    "prompt": "According to this website, how are tied scores separated in the junior league?",
+    "path": [
+      [
+        "Standings",
+        "Player ratings",
+        "League regulations",
+        "Tournament calendar"
+      ]
+    ],
+    "route": [
+      "League regulations"
+    ],
+    "facts": [
+      "The senior league uses games won to break ties.",
+      "In the junior league a tie is decided first by head-to-head results.",
+      "Rapid events use opponent scores.",
+      "The junior league has eight rounds."
+    ],
+    "needle": "head-to-head results"
+  },
+  {
+    "id": "T07",
+    "title": "Frostline Weaving School",
+    "prompt": "What should I bring to the first linen workshop on this site?",
+    "path": [
+      [
+        "Student exhibitions",
+        "Course dates",
+        "Studio equipment",
+        "Class packing lists"
+      ]
+    ],
+    "route": [
+      "Class packing lists"
+    ],
+    "facts": [
+      "The first wool workshop requires a notebook.",
+      "The school supplies linen yarn and shuttles.",
+      "Bring a cloth tape measure to the first linen workshop.",
+      "The second linen class uses a sketchbook."
+    ],
+    "needle": "cloth tape measure"
+  },
+  {
+    "id": "T08",
+    "title": "Clover Loop Bike Share",
+    "prompt": "How late can I return a bike to a staffed kiosk on Saturdays, going by this site?",
+    "path": [
+      [
+        "Kiosk hours",
+        "Station map",
+        "Ride limits",
+        "Return instructions"
+      ]
+    ],
+    "route": [
+      "Kiosk hours"
+    ],
+    "facts": [
+      "Automatic docks accept bikes at all hours.",
+      "Staffed kiosks accept returns until 7 pm on weekdays.",
+      "On Saturday the staffed return counters close at 5:45 pm.",
+      "Sunday returns end at 4 pm at staffed kiosks."
+    ],
+    "needle": "5:45 pm"
+  },
+  {
+    "id": "T09",
+    "title": "Driftwood Poetry Review",
+    "prompt": "What is the maximum length of a translated poem according to this website?",
+    "path": [
+      [
+        "Translation archive",
+        "Editorial team",
+        "Submission guidelines",
+        "Current issue"
+      ]
+    ],
+    "route": [
+      "Submission guidelines"
+    ],
+    "facts": [
+      "Original poems may run to sixty lines.",
+      "Translated poems must be no longer than forty lines.",
+      "A translator note may contain up to eighty words.",
+      "Each issue includes six translations."
+    ],
+    "needle": "forty lines"
+  },
+  {
+    "id": "T10",
+    "title": "Kestrel Ridge Race",
+    "prompt": "Which kilometre has the second water stop on the course shown here?",
+    "path": [
+      [
+        "Race schedule",
+        "Course map",
+        "Runner equipment",
+        "Previous results"
+      ]
+    ],
+    "route": [
+      "Course map"
+    ],
+    "facts": [
+      "The first water station is at kilometre 3.",
+      "The second water station is at kilometre 8.",
+      "A timing mat sits at kilometre 10.",
+      "The final water station is at kilometre 14."
+    ],
+    "needle": "kilometre 8"
+  },
+  {
+    "id": "T11",
+    "title": "Hearthstead Pottery Co-op",
+    "prompt": "How much does a half shelf cost for a glaze firing on this site?",
+    "path": [
+      [
+        "Glaze recipes",
+        "Kiln calendar",
+        "Studio membership",
+        "Firing fees"
+      ]
+    ],
+    "route": [
+      "Firing fees"
+    ],
+    "facts": [
+      "A half shelf for bisque costs £9.",
+      "A full shelf for glaze costs £24.",
+      "A half shelf in a glaze firing costs £14.",
+      "A test tile costs £2."
+    ],
+    "needle": "£14"
+  },
+  {
+    "id": "T12",
+    "title": "Coppercap Bird Observatory",
+    "prompt": "Which bird was counted most often in the spring survey on this website?",
+    "path": [
+      [
+        "Survey results",
+        "Species guide",
+        "Field diary",
+        "Counting methods"
+      ]
+    ],
+    "route": [
+      "Survey results"
+    ],
+    "facts": [
+      "The autumn count was led by the redwing.",
+      "The most frequently recorded species in spring was the meadow pipit.",
+      "The willow warbler came second in spring.",
+      "The first sighting of the year was a robin."
+    ],
+    "needle": "meadow pipit"
+  },
+  {
+    "id": "T13",
+    "title": "Little Alder Puppet Theatre",
+    "prompt": "Does the venue on this page offer a quieter performance of Paper Moon, and on what date?",
+    "path": [
+      [
+        "Season brochure",
+        "Cast biographies",
+        "Relaxed performances",
+        "School matinees"
+      ]
+    ],
+    "route": [
+      "Relaxed performances"
+    ],
+    "facts": [
+      "Paper Moon opens on 3 May.",
+      "The low-sound performance of Paper Moon is on 17 May.",
+      "The quieter version of Star Boat runs on 24 May.",
+      "A school matinee of Paper Moon takes place on 12 May."
+    ],
+    "needle": "17 May"
+  },
+  {
+    "id": "T14",
+    "title": "Saffron Row Food Hall",
+    "prompt": "Which stall sells buckwheat noodles according to this site?",
+    "path": [
+      [
+        "Hall map",
+        "Trader directory",
+        "Food demonstrations",
+        "Market days"
+      ]
+    ],
+    "route": [
+      "Trader directory"
+    ],
+    "facts": [
+      "Bramble Mill stocks buckwheat flour.",
+      "The stall called Blue Ladle sells buckwheat noodles.",
+      "Penny Bowl offers rice noodles.",
+      "Stone Cup serves roasted buckwheat tea."
+    ],
+    "needle": "Blue Ladle"
+  },
+  {
+    "id": "T15",
+    "title": "Plover Bay Kayak Club",
+    "prompt": "What is the minimum age for the beginners' sea paddling course listed here?",
+    "path": [
+      [
+        "Club membership",
+        "Trip reports",
+        "Boat hire",
+        "Training"
+      ],
+      [
+        "River basics",
+        "Sea introductions",
+        "Rescue practice",
+        "Navigation"
+      ]
+    ],
+    "route": [
+      "Training",
+      "Sea introductions"
+    ],
+    "facts": [
+      "The river course accepts children from age ten.",
+      "Beginner sea paddlers must be at least fourteen years old.",
+      "The intermediate sea course starts at age sixteen.",
+      "A maximum of eight people join each sea class."
+    ],
+    "needle": "fourteen years old"
+  },
+  {
+    "id": "T16",
+    "title": "Ternwell Community Archive",
+    "prompt": "On this website, who donated the photographs of the old tram depot?",
+    "path": [
+      [
+        "Collections",
+        "Local history",
+        "Archive visits",
+        "Donor events"
+      ],
+      [
+        "Street maps",
+        "Transport records",
+        "Photo albums",
+        "Local newspapers"
+      ]
+    ],
+    "route": [
+      "Collections",
+      "Photo albums"
+    ],
+    "facts": [
+      "The tram depot plans were donated by Theo Park.",
+      "Mira Bell donated the photographs of the old tram depot.",
+      "The bus garage images came from Robin West.",
+      "The tram depot album was digitised in April."
+    ],
+    "needle": "Mira Bell"
+  },
+  {
+    "id": "T17",
+    "title": "Blue Ember Astronomy Society",
+    "prompt": "According to this site, which telescope is used for the public lunar evenings?",
+    "path": [
+      [
+        "Equipment library",
+        "Public events",
+        "Research projects",
+        "Sky calendar"
+      ],
+      [
+        "Solar mornings",
+        "Meteor watches",
+        "Planet workshops",
+        "Moon nights"
+      ]
+    ],
+    "route": [
+      "Public events",
+      "Moon nights"
+    ],
+    "facts": [
+      "The public lunar evenings use the Atlas refractor.",
+      "A Comet reflector is used for planetary workshops.",
+      "The club lends a small Orion scope to members.",
+      "A second lunar session is offered in winter."
+    ],
+    "needle": "Atlas refractor"
+  },
+  {
+    "id": "T18",
+    "title": "Chestnut Hill Seed Exchange",
+    "prompt": "How long should I dry saved bean seeds before packing them, based on this website?",
+    "path": [
+      [
+        "Seed catalogue",
+        "Garden calendar",
+        "Saving seeds",
+        "Exchange rules"
+      ],
+      [
+        "Peas and beans",
+        "Grains",
+        "Tomatoes",
+        "Storage containers"
+      ]
+    ],
+    "route": [
+      "Saving seeds",
+      "Peas and beans"
+    ],
+    "facts": [
+      "Dry pea seeds for a week before storing.",
+      "Bean seeds need twelve days of drying before packing.",
+      "Place packed beans in a cool cupboard.",
+      "The exchange accepts packets of twenty seeds."
+    ],
+    "needle": "twelve days"
+  },
+  {
+    "id": "T19",
+    "title": "Lantern Tide Book Festival",
+    "prompt": "Who will be interpreting the Saturday evening reading into sign language on this site?",
+    "path": [
+      [
+        "Authors",
+        "Reading schedule",
+        "Access services",
+        "Festival staff"
+      ]
+    ],
+    "route": [
+      "Access services"
+    ],
+    "facts": [
+      "The Saturday evening reading will have sign language interpretation.",
+      "Nell Carter interprets the Sunday afternoon talk.",
+      "Saturday's reading is hosted by Jules Long.",
+      "Access coordinators wear blue badges."
+    ],
+    "needle": null
+  },
+  {
+    "id": "T20",
+    "title": "Cinder Vale Model Railway",
+    "prompt": "According to this website, how long is the tunnel on the harbour branch?",
+    "path": [
+      [
+        "Track specifications",
+        "Building diary",
+        "Harbour scenery",
+        "Train roster"
+      ]
+    ],
+    "route": [
+      "Track specifications"
+    ],
+    "facts": [
+      "The harbour branch is 32 metres long.",
+      "The main line tunnel measures 4 metres.",
+      "The harbour branch tunnel has a brick lining.",
+      "The bridge on the harbour branch spans 2 metres."
+    ],
+    "needle": null
+  }
+]

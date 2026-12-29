@@ -1,0 +1,162 @@
+[
+  {
+    "id":"A","title":"Brackenbell Orchard",
+    "prompt":"Can you check this orchard's website and tell me which apples they use for cider?",
+    "path":[["Harvest dates","Farm walks","Cider press","Our story"]],
+    "route":["Cider press"],
+    "facts":["The farm makes apple butter from Amber Russets.","We use Foxglove Pippin apples for our cider.","The pie stall uses Red Crest apples."],
+    "needle":"Foxglove Pippin"
+  },
+  {
+    "id":"B","title":"Sable Inlet Ferries",
+    "prompt":"On this ferry site, which pier does the boat to Nettle Island leave from?",
+    "path":[["Ferry routes","Our fleet","Harbor news","Wildlife"],["Shell Cove","Nettle Island","Otter Point"]],
+    "route":["Ferry routes","Nettle Island"],
+    "facts":["Ferries to Nettle Island leave from Pier 14.","The return trip from the island starts at Pier 6."],
+    "needle":"Pier 14"
+  },
+  {
+    "id":"C","title":"Mosswick Pottery",
+    "prompt":"Can you find out how long the beginner wheel class lasts on the website I have open?",
+    "path":[["Gallery","Our potters","Studio hours","Classes"],["Wheel basics","Hand building","Glazing"]],
+    "route":["Classes","Wheel basics"],
+    "facts":["The instructor gives a 15 minute demonstration.","The beginner wheel class lasts 95 minutes in total.","Finished pieces are ready in two weeks."],
+    "needle":"95 minutes"
+  },
+  {
+    "id":"D","title":"Glenmere Radio",
+    "prompt":"What time does the evening jazz show start, according to this radio station's website?",
+    "path":[["Hosts","Program schedule","Station history","Podcasts"]],
+    "route":["Program schedule"],
+    "facts":["The local news starts at 6 pm.","The evening jazz show starts at 7:30 pm.","Late Night Folk begins at 10 pm."],
+    "needle":"7:30 pm"
+  },
+  {
+    "id":"E","title":"Blue Fennel Bakery",
+    "prompt":"Look on this bakery site for me. How much is a loaf of rye?",
+    "path":[["Bread prices","Cakes","Our bakers","Locations"]],
+    "route":["Bread prices"],
+    "facts":["An oat loaf costs 6 dollars.","A loaf of sourdough costs 8 dollars.","A baguette costs 4 dollars."],
+    "needle":null
+  },
+  {
+    "id":"F","title":"Nightjar Planetarium",
+    "prompt":"On the site I'm looking at, who narrates the show Beyond the Dunes?",
+    "path":[["Star charts","School visits","Dome shows","Exhibits"],["A Lunar Winter","Cloud Atlas Live","Beyond the Dunes"]],
+    "route":["Dome shows","Beyond the Dunes"],
+    "facts":["The score was composed by Otis Marsh.","Leah Bell directed the film.","Beyond the Dunes is narrated by Nella Ford."],
+    "needle":"Nella Ford"
+  },
+  {
+    "id":"G","title":"Gleamford Miniature Railway",
+    "prompt":"Can you see how many tunnels the hill line goes through on this railway website?",
+    "path":[["Locomotives","Our lines","Fares","Photo archive"],["Valley line","Hill line","Orchard branch"]],
+    "route":["Our lines","Hill line"],
+    "facts":["The hill line passes through 5 tunnels.","The train crosses 3 bridges and stops at 2 stations."],
+    "needle":"5 tunnels"
+  },
+  {
+    "id":"H","title":"Loonspoke Inn",
+    "prompt":"Check the website I've got open and tell me what time I have to be out of my room.",
+    "path":[["Local sights","Breakfast","Photo tour","Guest information"]],
+    "route":["Guest information"],
+    "facts":["Breakfast ends at 9:30 am.","Check-in starts at 3 pm.","Guests must check out by 11:30 am."],
+    "needle":"11:30 am"
+  },
+  {
+    "id":"I","title":"Wrenway Shuttle",
+    "prompt":"What does this shuttle website say a day pass costs for a student?",
+    "path":[["Route map","Fares","Lost property","Bus stops"],["Day passes","Single rides","Monthly passes"]],
+    "route":["Fares","Day passes"],
+    "facts":["A senior day pass costs 5 dollars.","A family day pass costs 18 dollars.","A child day pass costs 3 dollars."],
+    "needle":null
+  },
+  {
+    "id":"J","title":"Quilt and Quill Press",
+    "prompt":"Who's the illustrator of The Chalk Kite? Can you look it up on this publisher's site?",
+    "path":[["Press history","Reading events","Office hours","Our books"]],
+    "route":["Our books"],
+    "facts":["The Chalk Kite was written by Alia Moss and illustrated by Remy Vale.","The Paper Fox was illustrated by Ira Wynn."],
+    "needle":"Remy Vale"
+  },
+  {
+    "id":"K","title":"Brookglass Botanical Garden",
+    "prompt":"Could you look on this garden website and see what month the blue poppies bloom?",
+    "path":[["Bloom calendar","Garden map","Guided tours","Conservation"]],
+    "route":["Bloom calendar"],
+    "facts":["The white irises bloom in April.","The blue poppies bloom in June.","The water lilies bloom in August."],
+    "needle":"June"
+  },
+  {
+    "id":"L","title":"Flintcap Puppet Theatre",
+    "prompt":"Can you check this theater site and see which row has extra legroom in the main hall?",
+    "path":[["Puppet makers","Show dates","Seating plans","Backstage tours"],["Courtyard","Studio theatre","Main hall"]],
+    "route":["Seating plans","Main hall"],
+    "facts":["Row B is closest to the stage.","Row M is next to the sound booth.","Row F has extra legroom."],
+    "needle":"Row F"
+  },
+  {
+    "id":"M","title":"Thistlewick Clock Museum",
+    "prompt":"According to this museum's site, what year did it first open to the public?",
+    "path":[["Collections","Museum history","Opening hours","Floor plan"]],
+    "route":["Museum history"],
+    "facts":["The clock tower was built in 1892.","The museum first opened to the public in 1967.","The west wing opened in 1984."],
+    "needle":"1967"
+  },
+  {
+    "id":"N","title":"Pinewhistle Campground",
+    "prompt":"How many people can sleep in the biggest yurt on this campground website?",
+    "path":[["Fishing spots","Camp rules","Day trips","Lodging"],["Cabins","Yurts","Tent sites"]],
+    "route":["Lodging","Yurts"],
+    "facts":["Our largest yurt sleeps 8 people.","The lakeside yurt sleeps 4 people.","The smallest yurt sleeps 2 people."],
+    "needle":"8 people"
+  },
+  {
+    "id":"O","title":"Redlace Textile Mill",
+    "prompt":"Find out which farm supplies the wool for their blankets using this mill's website.",
+    "path":[["Our blankets","Mill tours","Weaving history","Stockists"],["Materials","Sizes","Care guide"]],
+    "route":["Our blankets","Materials"],
+    "facts":["The cotton for the trim comes from Sunwick Farm.","Rook Meadow Farm supplies the wool for our blankets."],
+    "needle":"Rook Meadow Farm"
+  },
+  {
+    "id":"P","title":"Baypenny Aquarium",
+    "prompt":"Does this aquarium site say what time they feed the otters?",
+    "path":[["Ocean habitats","Aquarium map","Feeding times","Visitor hours"]],
+    "route":["Feeding times"],
+    "facts":["The penguins are fed at 10 am.","The rays are fed at 1 pm.","The seals are fed at 3:30 pm."],
+    "needle":null
+  },
+  {
+    "id":"Q","title":"Pearlpath Book Bus",
+    "prompt":"Where does the book bus stop on Wednesdays? Use the site I have open.",
+    "path":[["New books","Weekly stops","Story hour","Loan rules"]],
+    "route":["Weekly stops"],
+    "facts":["On Mondays the book bus stops at Marigold Square.","The Friday stop is Hillcrest School.","On Wednesdays the book bus stops at Dovetail Green."],
+    "needle":"Dovetail Green"
+  },
+  {
+    "id":"R","title":"Kingfisher Grove Cinema",
+    "prompt":"Can you tell from this cinema website how many seats Screen Two has?",
+    "path":[["Cinema guide","Now showing","Film festivals","Coming soon"],["Refreshments","Directions","Seating capacity"]],
+    "route":["Cinema guide","Seating capacity"],
+    "facts":["Screen One has 184 seats.","Screen Three has 72 seats."],
+    "needle":null
+  },
+  {
+    "id":"S","title":"Paperfin Kite Fair",
+    "prompt":"Check the website I'm on. Which field is the giant kite display in?",
+    "path":[["Food stalls","Past fairs","Travel information","Festival program"],["Kite making","Giant kites","Wind music"]],
+    "route":["Festival program","Giant kites"],
+    "facts":["The kite team rehearses on Birch Field.","The giant kite display takes place on Lantern Field.","The picnic area is on Clover Field."],
+    "needle":"Lantern Field"
+  },
+  {
+    "id":"T","title":"Alderbend Nature Reserve",
+    "prompt":"How wide is the pond at its widest point? See what this nature reserve's website says.",
+    "path":[["Trail map","Bird guide","Pond facts","Seasonal events"]],
+    "route":["Pond facts"],
+    "facts":["The pond is 540 meters long.","At its widest point the pond is 175 meters across.","Its maximum depth is 9 meters."],
+    "needle":"175 meters"
+  }
+]

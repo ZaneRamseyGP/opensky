@@ -1,0 +1,98 @@
+[
+  {
+    "id":"A","title":"Silverline Arts Centre",
+    "prompt":"Use this website to find the nearest train station",
+    "path":[["About us","Our artists","Getting here","Visiting hours"]],
+    "route":["Getting here"],
+    "facts":["The main entrance is on Sun Street.","The nearest train station is Juniper Quay.","Two buses stop outside the gallery."],
+    "needle":"Juniper Quay"
+  },
+  {
+    "id":"B","title":"Beacon Community Pool",
+    "prompt":"Can you figure out when the pool closes using this website?",
+    "path":[["Timetable","Swim lessons","Clubs","Location"]],
+    "route":["Timetable"],
+    "facts":["Lessons finish at 4 pm.","The pool closes at 8 pm every day."],
+    "needle":"8 pm"
+  },
+  {
+    "id":"C","title":"Bluebird Bikes",
+    "prompt":"Help me find the warranty duration on this site",
+    "path":[["Parts","Our founders","Racing team","Customer care"],["Maintenance","Coverage","Service locations"]],
+    "route":["Customer care","Coverage"],
+    "facts":["The standard warranty lasts 27 months.","Parts are stocked for five years."],
+    "needle":"27 months"
+  },
+  {
+    "id":"D","title":"Cedar Hotel",
+    "prompt":"On this site, find out what time breakfast ends",
+    "path":[["Rooms","Dining","Meetings","Location"]],
+    "route":["Dining"],
+    "facts":["Dinner service ends at 9 pm.","Breakfast ends at 10:45 am.","The lounge opens at noon."],
+    "needle":"10:45 am"
+  },
+  {
+    "id":"E","title":"South Bay Theatre",
+    "prompt":"Look around this site and tell me how much parking costs",
+    "path":[["Productions","Events","Plan your visit","Auditions"],["Public transport","By car","Seating map"]],
+    "route":["Plan your visit","By car"],
+    "facts":["A taxi to the station costs 12 dollars.","Parking costs 7 dollars for the evening."],
+    "needle":"7 dollars"
+  },
+  {
+    "id":"F","title":"Willow Library",
+    "prompt":"Find the loan period for novels on the current website",
+    "path":[["Borrowing","Classes","History","Branches"]],
+    "route":["Borrowing"],
+    "facts":["The loan period for DVDs is 6 days.","Novels can be kept for 23 days.","Magazines stay in the reading room."],
+    "needle":"23 days"
+  },
+  {
+    "id":"G","title":"Marble Hill Festival",
+    "prompt":"Help me find the main stage capacity on this site",
+    "path":[["Schedule","Venue guide","Performers"],["Food court","Auditoriums","Restrooms"]],
+    "route":["Venue guide","Auditoriums"],
+    "facts":["The studio seats 210 guests.","The main stage capacity is 870 people."],
+    "needle":"870"
+  },
+  {
+    "id":"H","title":"Maple Grove Park",
+    "prompt":"On this website, find the distance of the lake trail",
+    "path":[["Picnics","Wildlife","Walking routes","Family events"]],
+    "route":["Walking routes"],
+    "facts":["The ridge trail is 9 miles long.","The lake trail is 3.4 miles long."],
+    "needle":"3.4 miles"
+  },
+  {
+    "id":"I","title":"Riverbank Market",
+    "prompt":"What time does the market open on Sundays on this website?",
+    "path":[["Traders","Hours","Accessibility","Local produce"]],
+    "route":["Hours"],
+    "facts":["On Saturdays the market opens at 7 am.","The market opens at 9 am on Sundays."],
+    "needle":"9 am"
+  },
+  {
+    "id":"J","title":"Lark Museum",
+    "prompt":"Use this site to find admission prices for children",
+    "path":[["Collections","Visitor information","Research"],["Tours","Directions","Tickets"]],
+    "route":["Visitor information","Tickets"],
+    "facts":["Adults pay 16 dollars.","Admission for children costs 4 dollars.","The garden is free on Fridays."],
+    "needle":"4 dollars"
+  },
+  {
+    "id":"K","title":"Pine Terrace Cafe",
+    "prompt":"Help me find the price of hot chocolate on this website",
+    "path":[["Our story","Food and drinks","Directions"]],
+    "route":["Food and drinks"],
+    "facts":["Tea costs 3 dollars.","Coffee costs 5 dollars."],
+    "needle":null
+  },
+  {
+    "id":"L","title":"Heron Museum",
+    "prompt":"Use this website to find closing time on Thursdays",
+    "path":[["Exhibits","Calendar","Visit us"]],
+    "route":["Visit us"],
+    "facts":["On Mondays the museum closes at 6 pm.","On Saturdays the museum closes at 4 pm."],
+    "needle":null
+  }
+]

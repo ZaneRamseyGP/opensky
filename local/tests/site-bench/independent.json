@@ -1,0 +1,338 @@
+[
+  {
+    "id": "U01",
+    "title": "Mallowmere Gardens",
+    "prompt": "According to this website, what time does the glasshouse open on Sundays?",
+    "path": [["Plants", "Visitors", "History", "Education"], ["Directions", "Facilities", "Hours", "Accessibility"]],
+    "route": ["Visitors", "Hours"],
+    "facts": [
+      "The garden gates open daily at 8:00 am.",
+      "The glasshouse opens at 9:15 am from Monday through Saturday.",
+      "On Sundays the glasshouse opens at 10:30 am.",
+      "The reading room opens at noon on Sundays."
+    ],
+    "needle": "10:30 am"
+  },
+  {
+    "id": "U02",
+    "title": "Loomwick Museum",
+    "prompt": "Which floor are the model trains on at the museum on this website?",
+    "path": [["History", "Events", "Education", "Galleries", "Facilities"], ["Transport", "Textiles", "Furniture", "Painting"]],
+    "route": ["Galleries", "Transport"],
+    "facts": [
+      "Vintage bicycles are on the ground floor.",
+      "The second floor houses the miniature railway collection.",
+      "The display of canal barges is on the first floor.",
+      "A station clock hangs over the main staircase."
+    ],
+    "needle": "second floor"
+  },
+  {
+    "id": "U03",
+    "title": "Pinecloud Radio",
+    "prompt": "What's the show called where local poets read their own work on this website?",
+    "path": [["Programmes", "Presenters", "News", "History"]],
+    "route": ["Programmes"],
+    "facts": [
+      "Paper Trails features interviews with local novelists.",
+      "Late Lines pairs classic poems with piano music.",
+      "The Book Nook covers new fiction every Friday.",
+      "On Ink and Air, poets from the area read their own verses."
+    ],
+    "needle": "Ink and Air"
+  },
+  {
+    "id": "U04",
+    "title": "Tideglass Aquarium",
+    "prompt": "Which bay did the aquarium's moon jellies come from, according to this website?",
+    "path": [["Exhibits", "Research", "Schools", "News"], ["Corals", "Sharks", "Seahorses", "Jellyfish", "Rays"]],
+    "route": ["Exhibits", "Jellyfish"],
+    "facts": [
+      "The aquarium's moon jellies came from Larkspur Bay.",
+      "The compass jellies came from Pebble Bay.",
+      "A mural behind the tanks depicts the waters of Alder Bay."
+    ],
+    "needle": "Larkspur Bay"
+  },
+  {
+    "id": "U05",
+    "title": "Northmere Music",
+    "prompt": "What instrument does the opening soloist play in the autumn concert series on this website?",
+    "path": [["Ensemble", "Recordings", "Concerts", "Education"]],
+    "route": ["Concerts"],
+    "facts": [
+      "The autumn series opens with a solo recital on 4 October.",
+      "The recital takes place in Orchard Hall.",
+      "A string quartet performs at the second concert.",
+      "The series ends with a piano duet in November."
+    ],
+    "needle": null
+  },
+  {
+    "id": "U06",
+    "title": "Cedarloop Country Park",
+    "prompt": "How much time does this website suggest allowing for a walk around the Elm Loop?",
+    "path": [["Wildlife", "Trails", "Facilities", "Events", "Maps"]],
+    "route": ["Trails"],
+    "facts": [
+      "The short pond circuit takes about 20 minutes.",
+      "The Elm Loop covers just over two miles.",
+      "The estimated walking time for the Elm Loop is 55 minutes.",
+      "The longer ridge route takes an hour and a half."
+    ],
+    "needle": "55 minutes"
+  },
+  {
+    "id": "U07",
+    "title": "Quillbank Historical Society",
+    "prompt": "In which month does the new issue of the local history journal come out, according to the site that's open?",
+    "path": [["Archives", "Talks", "Membership", "Research", "Publications"], ["Books", "Periodicals", "Maps"]],
+    "route": ["Publications", "Periodicals"],
+    "facts": [
+      "The society newsletter appears in March and September.",
+      "The annual local history journal is published in June.",
+      "The winter bulletin comes out in December.",
+      "The journal has carried illustrations since 1982."
+    ],
+    "needle": "June"
+  },
+  {
+    "id": "U08",
+    "title": "Brindle Pottery Archive",
+    "prompt": "What colour is the glaze inside the Harbour Bowl shown on this website?",
+    "path": [["Collection", "Techniques", "Studio", "Timeline"], ["Vases", "Tiles", "Plates", "Bowls"]],
+    "route": ["Collection", "Bowls"],
+    "facts": [
+      "The Harbour Bowl has a charcoal exterior.",
+      "The smaller Dune Bowl has a pale yellow interior.",
+      "The rim of the Harbour Bowl is unglazed.",
+      "The inside of the Harbour Bowl is glazed in sea green."
+    ],
+    "needle": "sea green"
+  },
+  {
+    "id": "U09",
+    "title": "Silverbeck Riverboats",
+    "prompt": "How often do the sightseeing boats leave on Saturday afternoons, going by this website?",
+    "path": [["Fleet", "Routes", "History", "Timetable"]],
+    "route": ["Timetable"],
+    "facts": [
+      "On Saturday mornings sightseeing boats leave once an hour.",
+      "Saturday afternoon departures for sightseeing are every 25 minutes.",
+      "The full river tour lasts 70 minutes.",
+      "On Sunday afternoons boats depart every 40 minutes."
+    ],
+    "needle": "every 25 minutes"
+  },
+  {
+    "id": "U10",
+    "title": "Bramblewick Model Village",
+    "prompt": "What year was the miniature windmill added to the village on this website?",
+    "path": [["Attractions", "History", "Events", "Visitors"], ["Founders", "Restoration", "Timeline", "Photographs"]],
+    "route": ["History", "Timeline"],
+    "facts": [
+      "The model village opened in 1964.",
+      "The miniature harbour was added in 1978.",
+      "The village expanded into the meadow in 1985.",
+      "The windmill's original sails were replaced in 2003."
+    ],
+    "needle": null
+  },
+  {
+    "id": "U11",
+    "title": "Revelin House",
+    "prompt": "According to the site that's open, what kind of wood was used for the music room floor?",
+    "path": [["Residents", "Gardens", "Architecture", "Exhibitions"], ["Interiors", "Roof", "Courtyard", "Facade"]],
+    "route": ["Architecture", "Interiors"],
+    "facts": [
+      "The music room floor is made of cherry wood.",
+      "The wall panels in the music room are oak.",
+      "The adjoining library has a walnut floor.",
+      "The staircase has a polished maple handrail."
+    ],
+    "needle": "cherry wood"
+  },
+  {
+    "id": "U12",
+    "title": "Highfern Arts Festival",
+    "prompt": "Which stage is hosting the shadow puppet show on this website?",
+    "path": [["Artists", "Venues", "News", "Gallery", "Programme"]],
+    "route": ["Programme"],
+    "facts": [
+      "The Orchard Stage opens with a juggling act.",
+      "The afternoon marionette show is on the Garden Stage.",
+      "The shadow puppets perform on the Lantern Stage at dusk.",
+      "The evening closes with folk dancing on the Riverside Stage."
+    ],
+    "needle": "Lantern Stage"
+  },
+  {
+    "id": "U13",
+    "title": "Greyfinch Science Centre",
+    "prompt": "How far across is the planetarium dome described on this website?",
+    "path": [["Schools", "Attractions", "Events", "About"], ["Workshop", "Aquarium", "Planetarium", "Laboratory"]],
+    "route": ["Attractions", "Planetarium"],
+    "facts": [
+      "The planetarium seats 84 people.",
+      "The projection booth is three metres wide.",
+      "The dome rises eight metres above the floor.",
+      "The dome has a diameter of 14 metres.",
+      "The entrance mural stretches for six metres."
+    ],
+    "needle": "14 metres"
+  },
+  {
+    "id": "U14",
+    "title": "Reedpool Wetlands",
+    "prompt": "Which bird is on the reserve's logo, according to this website?",
+    "path": [["About", "Wildlife", "Trails", "Events"]],
+    "route": ["About"],
+    "facts": [
+      "The first bird recorded here was a grey heron.",
+      "A kingfisher appears on the reserve's emblem.",
+      "The visitor centre is named after the marsh harrier.",
+      "The annual bird count features a lapwing on its poster."
+    ],
+    "needle": "kingfisher"
+  },
+  {
+    "id": "U15",
+    "title": "Cragbell Orchestra",
+    "prompt": "What town did the orchestra record its first album in, according to this website?",
+    "path": [["Concerts", "Musicians", "History", "Recordings"], ["Singles", "Albums", "Broadcasts"]],
+    "route": ["Recordings", "Albums"],
+    "facts": [
+      "The orchestra recorded its debut album in the town of Millhaven.",
+      "The album had its premiere in Northwick.",
+      "The second album was recorded in Fairden.",
+      "The cover photograph shows the waterfront at Bellport."
+    ],
+    "needle": "Millhaven"
+  },
+  {
+    "id": "U16",
+    "title": "Pebblewood Tales",
+    "prompt": "What colour scarf does the little fox wear in the stories on this website?",
+    "path": [["Stories", "Illustrations", "Characters", "News"]],
+    "route": ["Characters"],
+    "facts": [
+      "The little fox wears a scarf with long tassels.",
+      "The fox carries a blue notebook everywhere.",
+      "The badger wears a red scarf in winter.",
+      "The owl has a yellow satchel."
+    ],
+    "needle": null
+  },
+  {
+    "id": "U17",
+    "title": "Willowfield Gazette",
+    "prompt": "How many clues are there in the weekend crossword on the site that's open?",
+    "path": [["News", "Culture", "Sport", "Opinion", "Puzzles"], ["Crosswords", "Sudoku", "Riddles", "Quizzes"]],
+    "route": ["Puzzles", "Crosswords"],
+    "facts": [
+      "The weekday crossword contains 24 clues.",
+      "The weekend grid is 15 squares across.",
+      "The weekend crossword has 36 clues.",
+      "The monthly giant crossword has 58 clues."
+    ],
+    "needle": "36 clues"
+  },
+  {
+    "id": "U18",
+    "title": "Slowlight Cinema",
+    "prompt": "What language is the dialogue in for The Paper Kite on this website?",
+    "path": [["Events", "Films", "Facilities", "Membership", "History"]],
+    "route": ["Films"],
+    "facts": [
+      "The Paper Kite is shown with English subtitles.",
+      "Summer Bridge is a French comedy.",
+      "The Paper Kite runs for 94 minutes.",
+      "The spoken language of The Paper Kite is Portuguese."
+    ],
+    "needle": "Portuguese"
+  },
+  {
+    "id": "U19",
+    "title": "Maplecrumb Kitchen",
+    "prompt": "Which fruit do they grate into the orchard muffins on this website?",
+    "path": [["Recipes", "Ingredients", "Equipment", "Stories"], ["Soups", "Salads", "Baking", "Drinks"]],
+    "route": ["Recipes", "Baking"],
+    "facts": [
+      "The orchard muffins contain grated apple.",
+      "Small pieces of dried pear go on top of the orchard muffins.",
+      "The breakfast loaf uses grated carrot.",
+      "The crumble bars have a plum filling."
+    ],
+    "needle": "apple"
+  },
+  {
+    "id": "U20",
+    "title": "Fairwold Rovers",
+    "prompt": "What colour shirts does the football club wear for away matches, according to this website?",
+    "path": [["Fixtures", "Results", "History", "Kit", "Ground"]],
+    "route": ["Kit"],
+    "facts": [
+      "The home shirt is dark green with white sleeves.",
+      "The away shorts are navy blue.",
+      "The away shirt is bright amber.",
+      "Both sets of socks are black."
+    ],
+    "needle": "bright amber"
+  },
+  {
+    "id": "U21",
+    "title": "New Wren Theatre",
+    "prompt": "How many people can sit in the studio theatre on this website?",
+    "path": [["Productions", "Venue", "Company", "Education"], ["Access", "Cafe", "Foyer", "Auditoriums"]],
+    "route": ["Venue", "Auditoriums"],
+    "facts": [
+      "The main auditorium has 420 seats.",
+      "The studio theatre has movable seating.",
+      "The studio theatre opened in 2016.",
+      "The main auditorium has a balcony with six rows."
+    ],
+    "needle": null
+  },
+  {
+    "id": "U22",
+    "title": "Fenlark Woods",
+    "prompt": "When are the bluebells usually at their best in the spring, according to the site that's open?",
+    "path": [["Trails", "Conservation", "Seasons", "History"], ["Winter", "Spring", "Summer", "Autumn"]],
+    "route": ["Seasons", "Spring"],
+    "facts": [
+      "The first wood anemones appear in early March.",
+      "Bluebells usually reach peak bloom in late April.",
+      "The first bluebell leaves are visible by February.",
+      "The wild garlic flowers are most abundant in May."
+    ],
+    "needle": "late April"
+  },
+  {
+    "id": "U23",
+    "title": "Cinderfleet Kite Club",
+    "prompt": "What fabric is the sail of the Starling kite made from on this website?",
+    "path": [["Calendar", "History", "Gallery", "Members", "Designs"]],
+    "route": ["Designs"],
+    "facts": [
+      "The Starling has a bamboo frame.",
+      "The Swift has a sail made from cotton.",
+      "The Starling's tail is made of woven silk.",
+      "The sail of the Starling is ripstop nylon."
+    ],
+    "needle": "ripstop nylon"
+  },
+  {
+    "id": "U24",
+    "title": "Dovestone Town Guide",
+    "prompt": "Which neighbourhood does the annual lantern parade start in, according to this website?",
+    "path": [["Events", "Districts", "Museums", "Transport"], ["Markets", "Concerts", "Sport", "Festivals"]],
+    "route": ["Events", "Festivals"],
+    "facts": [
+      "The annual lantern parade sets off in the Old Quay neighbourhood.",
+      "The procession passes through the Mill District.",
+      "The final lantern display takes place in Rosebank.",
+      "The midsummer parade starts in Westfield."
+    ],
+    "needle": "Old Quay"
+  }
+]

@@ -1,0 +1,249 @@
+[
+  {
+    "id": "M",
+    "title": "Copper Sound Ferries",
+    "prompt": "How long is the crossing to Gull Island according to this site?",
+    "path": [
+      [
+        "Fleet",
+        "Routes and times",
+        "Port facilities",
+        "Company history"
+      ]
+    ],
+    "route": [
+      "Routes and times"
+    ],
+    "facts": [
+      "The crossing to Gull Island takes 38 minutes.",
+      "The crossing to Seal Rock takes 52 minutes.",
+      "Both ferries leave from the east pier."
+    ],
+    "needle": "38 minutes"
+  },
+  {
+    "id": "N",
+    "title": "Fern Hollow Gardens",
+    "prompt": "When do the irises usually bloom? Have a look on this website.",
+    "path": [
+      [
+        "Garden map",
+        "Volunteer days",
+        "Visitor amenities",
+        "Flowering calendar"
+      ]
+    ],
+    "route": [
+      "Flowering calendar"
+    ],
+    "facts": [
+      "Peonies usually bloom in early June.",
+      "The irises usually bloom in late May.",
+      "The water lilies peak in July."
+    ],
+    "needle": "late May"
+  },
+  {
+    "id": "O",
+    "title": "Hillcrest Public Radio",
+    "prompt": "What station number should I tune to for FM in Fairhaven? Check this site.",
+    "path": [
+      [
+        "Broadcast frequencies",
+        "Programme archive",
+        "Studio tours",
+        "Local news"
+      ]
+    ],
+    "route": [
+      "Broadcast frequencies"
+    ],
+    "facts": [
+      "The FM frequency in Westport is 91.3 MHz.",
+      "In Fairhaven the station broadcasts on 96.7 MHz FM."
+    ],
+    "needle": "96.7 MHz"
+  },
+  {
+    "id": "P",
+    "title": "Limestone Caverns",
+    "prompt": "Does this website say how cold it gets inside the cave in winter?",
+    "path": [
+      [
+        "Rock formations",
+        "Photo gallery",
+        "Cave climate",
+        "Discovery timeline"
+      ]
+    ],
+    "route": [
+      "Cave climate"
+    ],
+    "facts": [
+      "The cave temperature in summer averages 14 degrees Celsius.",
+      "In winter the temperature inside the cave drops to 9 degrees Celsius."
+    ],
+    "needle": "9 degrees Celsius"
+  },
+  {
+    "id": "Q",
+    "title": "Redwood Nature Camp",
+    "prompt": "Find out from this website how many bunks are in each lakeside cabin",
+    "path": [
+      [
+        "Outdoor activities",
+        "Wildlife sightings",
+        "Accommodation",
+        "Travel information"
+      ],
+      [
+        "Group lodges",
+        "Cabins",
+        "Tent pitches"
+      ]
+    ],
+    "route": [
+      "Accommodation",
+      "Cabins"
+    ],
+    "facts": [
+      "Each hillside cabin has six bunks.",
+      "Each lakeside cabin has eight bunks.",
+      "All cabins have a covered porch."
+    ],
+    "needle": "eight bunks"
+  },
+  {
+    "id": "R",
+    "title": "Orchard Valley Observatory",
+    "prompt": "I wonder how wide the mirror is in the main telescope. Can you check this site?",
+    "path": [
+      [
+        "Equipment",
+        "Sky forecast",
+        "Public evenings",
+        "Astronomy talks"
+      ],
+      [
+        "Cameras",
+        "Weather instruments",
+        "Telescopes"
+      ]
+    ],
+    "route": [
+      "Equipment",
+      "Telescopes"
+    ],
+    "facts": [
+      "The main telescope has a mirror diameter of 76 centimetres.",
+      "The portable telescope has a mirror diameter of 24 centimetres."
+    ],
+    "needle": "76 centimetres"
+  },
+  {
+    "id": "S",
+    "title": "Meadow County Recycling",
+    "prompt": "Which color bin is for glass bottles on the current website?",
+    "path": [
+      [
+        "Collection dates",
+        "Repair workshops",
+        "Depot locations",
+        "Sorting guide"
+      ],
+      [
+        "Glass",
+        "Paper",
+        "Food scraps"
+      ]
+    ],
+    "route": [
+      "Sorting guide",
+      "Glass"
+    ],
+    "facts": [
+      "Broken window glass goes into the gray container at the depot.",
+      "Glass bottles belong in the amber bin.",
+      "The green bin is for glass jars."
+    ],
+    "needle": "amber"
+  },
+  {
+    "id": "T",
+    "title": "Summit Ridge Skiing",
+    "prompt": "Use this site to see how high the upper chairlift station is above sea level",
+    "path": [
+      [
+        "Snow report",
+        "Mountain guide",
+        "Ski lessons",
+        "Winter events"
+      ],
+      [
+        "Trail ratings",
+        "Mountain shelters",
+        "Lift network"
+      ]
+    ],
+    "route": [
+      "Mountain guide",
+      "Lift network"
+    ],
+    "facts": [
+      "The lower chairlift station is 1240 metres above sea level.",
+      "The upper chairlift station is 2180 metres above sea level.",
+      "The gondola reaches 2310 metres."
+    ],
+    "needle": "2180 metres"
+  },
+  {
+    "id": "U",
+    "title": "Harbor Wildlife Sanctuary",
+    "prompt": "What time do they feed the otters on Fridays? See if this website says.",
+    "path": [
+      [
+        "Habitat map",
+        "Conservation",
+        "Feeding schedule",
+        "Animal stories"
+      ]
+    ],
+    "route": [
+      "Feeding schedule"
+    ],
+    "facts": [
+      "The otters are fed at 11 am on Thursdays.",
+      "On Fridays the seals are fed at 2 pm.",
+      "Otter feeding starts at 3 pm on Saturdays."
+    ],
+    "needle": null
+  },
+  {
+    "id": "V",
+    "title": "Northwind Film Club",
+    "prompt": "Can you look through this website for the running time of the documentary about coral reefs?",
+    "path": [
+      [
+        "Film catalogue",
+        "Venue access",
+        "Club history",
+        "Discussion groups"
+      ],
+      [
+        "Animation",
+        "Documentaries",
+        "Drama"
+      ]
+    ],
+    "route": [
+      "Film catalogue",
+      "Documentaries"
+    ],
+    "facts": [
+      "The documentary about kelp forests runs for 47 minutes.",
+      "The coral reef documentary was filmed over 18 months.",
+      "The documentary about deep sea fish runs for 63 minutes."
+    ],
+    "needle": null
+  }
+]

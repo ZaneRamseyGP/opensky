@@ -1,0 +1,146 @@
+[
+  {
+    "id":"N01","title":"Saltfin Ferries",
+    "prompt":"I'm headed to Gull Bank. Which pier should I go to according to this ferry website?",
+    "path":[["Fleet","Departure points","Service alerts","Island walks"]],
+    "route":["Departure points"],
+    "facts":["Boats for Gull Bank leave from Pier C.","The Reed Hook ferry departs from Pier A.","All returning boats dock at Pier B."],
+    "needle":"Pier C"
+  },
+  {
+    "id":"N02","title":"Nightjar Ridge Observatory",
+    "prompt":"Could you check this site for me and see what night the public can look through the big telescope?",
+    "path":[["What's on","Our instruments","Research notes","Sky camera"],["School trips","Guest lectures","Open viewing"]],
+    "route":["What's on","Open viewing"],
+    "facts":["On Tuesdays the public can tour the dome.","Visitors can use the main telescope on Friday nights.","Members have the telescope to themselves on Wednesdays."],
+    "needle":"Friday nights"
+  },
+  {
+    "id":"N03","title":"Rookglass Community Radio",
+    "prompt":"Look around the radio station's website that's open here. How long can I listen to an episode of Harbour Voices after it airs?",
+    "path":[["Live stream","Presenters","Volunteer","Listen again"],["Music sessions","Spoken word","Sports coverage"]],
+    "route":["Listen again","Spoken word"],
+    "facts":["Harbour Voices runs for 45 minutes.","Episodes of City Notes stay online for 14 days.","Harbour Voices is available for 35 days after broadcast."],
+    "needle":"35 days"
+  },
+  {
+    "id":"N04","title":"Tinwheel Robotics League",
+    "prompt":"What's the heaviest a robot can be in the scout class? Please use the current site.",
+    "path":[["Team profiles","Past winners","Competition rules","Venues"]],
+    "route":["Competition rules"],
+    "facts":["Scout robots must fit inside a 40 cm cube.","The hauler class has a weight limit of 12 kg.","A scout robot may weigh up to 6 kg."],
+    "needle":"6 kg"
+  },
+  {
+    "id":"N05","title":"Ferncross Borough Services",
+    "prompt":"Can natural corks go in the green bin? Check what this council website says.",
+    "path":[["Street lighting","Waste and recycling","Road repairs","Public meetings"],["Food and garden waste","Glass collection","Large items"]],
+    "route":["Waste and recycling","Food and garden waste"],
+    "facts":["Natural corks are welcome in the green bin.","Put synthetic corks in the grey bin.","Glass bottles belong in the blue crate."],
+    "needle":"welcome in the green bin"
+  },
+  {
+    "id":"N06","title":"Quillmere Review",
+    "prompt":"See if this magazine's website lists a word limit for short stories.",
+    "path":[["Current issue","Editorial team","Reading groups","Submissions"]],
+    "route":["Submissions"],
+    "facts":["Essays should be no longer than 2500 words.","We accept short stories in plain text or PDF.","Book reviews have a limit of 800 words."],
+    "needle":null
+  },
+  {
+    "id":"N07","title":"Copper Wren Repair Cafe",
+    "prompt":"I have a toaster that needs fixing. On this website, find out which room I should take it to.",
+    "path":[["Volunteer shifts","Our impact","Repair stations","Tool donations"],["Clothing","Small appliances","Bicycles"]],
+    "route":["Repair stations","Small appliances"],
+    "facts":["Lamps and fans go to the Pine Room.","Bring toasters and kettles to the Elm Room.","The Oak Room is for sewing machines."],
+    "needle":"Elm Room"
+  },
+  {
+    "id":"N08","title":"Brackenford Chorus",
+    "prompt":"Does this choir's site say whether I'd have to audition to sing with them?",
+    "path":[["Join the choir","Concert diary","Recordings","Our conductor"]],
+    "route":["Join the choir"],
+    "facts":["New singers can join the choir without an audition.","Solo parts require a separate audition.","All singers attend a welcome rehearsal."],
+    "needle":"without an audition"
+  },
+  {
+    "id":"N09","title":"Longacre Seed Circle",
+    "prompt":"Can you dig up the name of the striped tomato variety on this seed exchange website?",
+    "path":[["Growing tips","Swap dates","Our growers","Seed catalogue"],["Herbs","Flowers","Vegetables"]],
+    "route":["Seed catalogue","Vegetables"],
+    "facts":["Red Spindle is a smooth red tomato.","Ringlet is a striped squash.","Our striped tomato variety is called Saffron Comet."],
+    "needle":"Saffron Comet"
+  },
+  {
+    "id":"N10","title":"Hollow Lantern Film Weekend",
+    "prompt":"I'm looking at this festival site. Which screening of The Paper Bridge has open captions?",
+    "path":[["Jury","Screening schedule","Film submissions","Sponsors"]],
+    "route":["Screening schedule"],
+    "facts":["The Friday showing of The Paper Bridge has audio description.","The Saturday matinee of The Paper Bridge has open captions.","The Sunday showing of Night Bus has open captions."],
+    "needle":"Saturday matinee"
+  },
+  {
+    "id":"N11","title":"Whistlecap Caverns",
+    "prompt":"How much time should I set aside for the Echo Chamber tour? Look for the duration on this site.",
+    "path":[["Guided trips","Cave geology","Conservation","Photo gallery"],["Tour lengths","Meeting points","What to wear"]],
+    "route":["Guided trips","Tour lengths"],
+    "facts":["The Lantern Loop takes 50 minutes.","The Echo Chamber tour leaves at noon.","Allow 90 minutes for the Fossil Passage tour."],
+    "needle":null
+  },
+  {
+    "id":"N12","title":"Mosswick Community Orchard",
+    "prompt":"Using the website I have open, tell me which month the russet apples are usually ready to pick.",
+    "path":[["Tree care","Work parties","Harvest calendar","Orchard map"]],
+    "route":["Harvest calendar"],
+    "facts":["Russet apples are usually ready to pick in October.","The early dessert apples ripen in August.","Most of our pears are ready in September."],
+    "needle":"October"
+  },
+  {
+    "id":"N13","title":"Rippleglass Aquarium",
+    "prompt":"Find out where to meet for the otter keeper talk on this aquarium site.",
+    "path":[["Marine research","Daily activities","Rescue stories","Schools"],["Keeper talks","Feeding displays","Craft workshops"]],
+    "route":["Daily activities","Keeper talks"],
+    "facts":["The seal talk starts at Tide Pool Terrace.","Meet at Willow Deck for the otter keeper talk.","The otter feeding display takes place at River Window."],
+    "needle":"Willow Deck"
+  },
+  {
+    "id":"N14","title":"Bellfen County Archive",
+    "prompt":"From this archive's website, what's the earliest year covered by the digitized street maps?",
+    "path":[["Reading room","Donating records","Family workshops","Online collections"]],
+    "route":["Online collections"],
+    "facts":["The earliest scanned newspaper is from 1842.","Our digital street photographs begin in 1908.","Digitized street maps cover the years 1876 to 1962."],
+    "needle":"1876"
+  },
+  {
+    "id":"N15","title":"Thornbill Marsh Reserve",
+    "prompt":"Check this site for a birdwatching hide I can get to without using stairs. What's it called?",
+    "path":[["Explore the marsh","Species counts","Habitat projects","Field journals"],["Wildflowers","Viewing hides","Canoe landings"]],
+    "route":["Explore the marsh","Viewing hides"],
+    "facts":["The path to Bittern Hide ends in six steps.","Reedwing Hide has a step-free route from the entrance.","Access to Heron Hide is by a spiral staircase."],
+    "needle":"Reedwing Hide"
+  },
+  {
+    "id":"N16","title":"West Sprig Pottery Studio",
+    "prompt":"Could you see how many people fit in a beginner wheel class on the website that's open?",
+    "path":[["Resident artists","Clay recycling","Classes","Kiln maintenance"]],
+    "route":["Classes"],
+    "facts":["Beginner wheel classes run for six weeks.","Hand building classes are limited to ten people.","Advanced wheel classes have space for eight students."],
+    "needle":null
+  },
+  {
+    "id":"N17","title":"Starling Vale Science Fair",
+    "prompt":"I'm laying out my poster. How wide can it be for the science fair on this site?",
+    "path":[["Judges","Past projects","Public programme","Exhibitor handbook"],["Arrival slots","Project abstracts","Display requirements"]],
+    "route":["Exhibitor handbook","Display requirements"],
+    "facts":["Posters may be up to 85 cm wide.","The maximum poster height is 120 cm.","Each display table is 150 cm wide."],
+    "needle":"85 cm"
+  },
+  {
+    "id":"N18","title":"Ashquay Transit",
+    "prompt":"According to this bus company's website, how many bikes will the rack on one bus hold?",
+    "path":[["Riding with us","Route maps","Lost property","Fleet history"]],
+    "route":["Riding with us"],
+    "facts":["There are racks for twelve bikes at the depot.","Each bus has space inside for two folded bikes.","The front rack on each bus holds three bikes."],
+    "needle":"three bikes"
+  }
+]
