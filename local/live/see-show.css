@@ -1,0 +1,47 @@
+/* The bar while a task works: the request, the step, and its own Stop button.
+   see-show.js puts this into the bar's page. */
+#see-strip {
+  display: none;
+}
+#bar.seeing > #sheet,
+#bar.seeing > #settings,
+#bar.seeing > #command > :not(img, #see-strip, .see-hint, #stop) {
+  display: none;
+}
+#bar.seeing {
+  border-radius: var(--strip-radius);
+}
+#bar.seeing #see-strip {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+#see-strip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.see-goal {
+  color: var(--color-text-3);
+  font-size: 11px;
+  line-height: 14px;
+}
+.see-step {
+  color: var(--color-text);
+  font-size: var(--size-caption);
+  font-weight: 550;
+  letter-spacing: -0.005em;
+  line-height: 17px;
+}
+.see-hint {
+  flex: none;
+  color: var(--color-text-3);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.see-hint[hidden],
+#bar:not(.seeing) .see-hint {
+  display: none;
+}
