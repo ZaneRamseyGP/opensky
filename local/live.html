@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Opensky Live</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'">
+<link rel="stylesheet" href="live.css"></head>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-voice" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><path d="M4 7V4h16v3M12 4v16M8 20h8"/></symbol>
+<symbol id="i-track" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></symbol>
+<symbol id="i-area" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><rect x="8" y="9" width="8" height="6" rx="1"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></symbol>
+<symbol id="i-quit" viewBox="0 0 24 24"><path d="M12 2v9M6 5a9 9 0 1 0 12 0"/></symbol>
+</svg>
+<header>
+<svg class="brand" viewBox="0 0 32 32"><path d="M5 19v-6m5 11V8m6 21V3m6 20V9m5 10v-6"/></svg>
+<div class="brandname">Opensky <span>Live</span></div>
+<button id="stop" title="Stop capture, listening and actions. Escape when focused."><svg><use href="#i-pause"/></svg>Stop all</button>
+<button id="quit" title="Quit Opensky and release all models" aria-label="Quit Opensky"><svg><use href="#i-quit"/></svg></button>
+<button id="collapse" title="Collapse to the blue button and pause capture" aria-label="Collapse chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+</header>
+<nav aria-label="Watch mode">
+<div class="modes">
+<button data-mode="guide" aria-pressed="true" title="Guide me using live video"><svg><use href="#i-video"/></svg>Video</button>
+<button data-mode="text" aria-pressed="false" title="Read changing text and keep recent lines"><svg><use href="#i-text"/></svg>Text</button>
+<button data-mode="track" aria-pressed="false" title="Follow a visible object"><svg><use href="#i-track"/></svg>Track</button>
+</div>
+<button id="start"><svg><use href="#i-area"/></svg><span>Choose area</span></button>
+</nav>
+<section>
+<div class="statusline"><i id="lamp"></i><span id="status" role="status">Ready</span><button id="resume" hidden>Resume</button></div>
+<div id="view" tabindex="0">
+<div id="context" hidden></div>
+<div id="intro">
+<strong>Choose an area to watch</strong><p>Keep this panel outside the selection. Type or speak to change direction as the screen updates.</p>
+<div id="quick" hidden>
+<button type="button" id="recent" title="Review the last five turns">History</button>
+<button type="button" id="gpu" title="Measure local GPU activity">Check GPU</button>
+<button type="button" id="tools" title="Check this Mac, work with documents or browse local skills">Local tools</button>
+<button type="button" id="browser" title="Search Gmail, read pages and work in the browser">Browser</button>
+<button type="button" id="models" aria-haspopup="dialog" title="Choose a provider and set a daily request limit">Models</button>
+</div>
+</div>
+<div id="map" hidden><div id="mark"></div></div>
+<div id="answer" aria-live="polite"></div>
+<div id="choices" role="group" aria-label="Browser steps" hidden></div>
+<div id="reading" hidden></div>
+<div id="history" hidden></div>
+</div>
+<div id="detail">Local processing · Screen off</div>
+</section>
+<form>
+<div class="inputbox">
+<textarea rows="2" id="goal" maxlength="2048" spellcheck="false" aria-label="Your instruction" placeholder="Ask a question or describe a task…"></textarea>
+<button type="submit" id="ask" title="Send or redirect · Enter" aria-label="Send or redirect"><svg><use href="#i-arrow"/></svg></button>
+</div>
+<div class="controls">
+<button type="button" id="mic" aria-pressed="false" title="Stays on until you turn it off or say “thank you”"><svg><use href="#i-voice"/></svg><span>Listen</span></button>
+<button type="button" id="talk" aria-pressed="false" title="Hands-free conversation · Speak again to interrupt · Stays on until you turn it off or say “thank you”">Talk</button>
+<button type="button" id="think" title="Ask local Qwen 35B to explain or plan">Think</button>
+<button type="button" id="label" title="Click this exact label in the selected text" hidden>Click text</button>
+<button type="button" id="act" title="Do this on the desktop">Act</button>
+</div>
+</form>
+<footer>
+<span id="privacy">Screen off · Mic off</span>
+<button id="desktop" title="Watch this entire display with the local video model">Whole screen</button>
+<button id="cloud" title="Send this question to your cloud provider">Ask cloud</button>
+<button id="help" title="How to use Opensky">Help</button>
+</footer>
+<dialog id="model-settings" aria-labelledby="models-heading">
+<h2 id="models-heading">External models</h2>
+<div class="model-body">
+<label for="model-provider">Provider</label>
+<select id="model-provider" aria-describedby="model-detail"></select>
+<p id="model-detail" aria-live="polite"></p>
+<p>Manage registered providers with <code>opensky-models</code> in a terminal.</p>
+<p>Auto may send eligible typed questions to this provider. Work in your windows sends pictures of those windows to Claude. Say “keep this on this computer” or type “local only” to keep something here.</p>
+<div class="model-limit">
+<label for="model-unlimited">No daily limit in Opensky</label>
+<input id="model-unlimited" type="checkbox" aria-describedby="model-limit-hint">
+</div>
+<div class="model-limit" id="model-number" hidden>
+<label for="model-cap">Attempts per UTC day</label>
+<input id="model-cap" type="number" placeholder="0–50" required min="0" max="50" step="1" aria-describedby="model-limit-hint">
+</div>
+<p id="model-limit-hint">Set a limit of 0–50 across providers, including local endpoints, or leave it off. Zero disables provider requests. Plan limits and charges still apply.</p>
+<div class="model-totals" id="model-session" hidden>
+<strong id="model-session-total"></strong>
+<p id="model-session-rate"></p>
+<p id="model-session-other"></p>
+</div>
+<div class="model-totals">
+<strong id="model-usage"></strong>
+<p id="model-tokens"></p>
+</div>
+</div>
+<p id="model-error" role="alert" hidden></p>
+<div class="confirm"><button class="stop-all">Stop all</button><button id="models-cancel" autofocus>Cancel</button><button id="models-save">Save</button></div>
+</dialog>
+<dialog id="consult" aria-labelledby="cloud-heading">
+<h2 id="cloud-heading">Ask Codex</h2>
+<div class="cloud-body">
+<p id="cloud-notice">This sends your question to Codex using your signed-in ChatGPT subscription. It counts toward your Codex quota. Screen and mic are off. Remove secrets first.</p>
+<label for="cloud-question">Question for <span id="cloud-model"></span></label>
+<textarea id="cloud-question" rows="3" maxlength="2048" spellcheck="false" aria-describedby="cloud-notice" placeholder="What would you like help with?"></textarea>
+<p role="status" id="cloud-status"></p>
+<p id="cloud-setup" hidden>Run <code>codex login</code> in a terminal and choose Sign in with ChatGPT. Then review your question again.</p>
+<div id="cloud-answer" tabindex="0" role="region" aria-label="Codex answer" hidden></div>
+</div>
+<div class="confirm"><button class="stop-all">Stop all</button><button id="cloud-cancel" autofocus>Cancel</button><button id="cloud-send">Send to Codex</button></div>
+</dialog>
+<dialog id="share" aria-labelledby="share-heading">
+<h2 id="share-heading">Watch this whole display?</h2>
+<p>Local video analysis will see the display across apps and workspaces, including notifications. Close anything sensitive first.</p>
+<p>The Live panel is masked. Moving it ends capture. This leaves your microphone setting unchanged.</p>
+<p>Use <b>Stop all</b> to end the session. For a smaller view, cancel and choose an area.</p>
+<div class="confirm"><button class="stop-all">Stop all</button><button id="no-share" autofocus>Cancel</button><button id="share-screen">Watch display</button></div>
+</dialog>
+<dialog id="review" aria-labelledby="review-heading">
+<h2 id="review-heading">Run this command?</h2>
+<pre id="command"></pre>
+<p id="scope">Opensky can see the full active display and control its apps. Some shortcuts run immediately. Check the command before continuing.</p>
+<div class="confirm"><button class="stop-all">Stop all</button><button id="cancel" autofocus>Cancel</button><button id="confirm">Run in Opensky</button></div>
+</dialog>
+<dialog id="instructions" aria-labelledby="help-heading">
+<h2 id="help-heading">Steer Opensky</h2>
+<p>Enter a question and choose an area. <b>Video</b> follows changes, <b>Text</b> keeps six readings and <b>Track</b> follows one object.</p>
+<p><b>Listen</b> and <b>Talk</b> stay on, so you can go on talking. Speak again to interrupt. Say “thank you”, “we’re done” or “stop listening” to finish, or choose <b>End talk</b>.</p>
+<p>Select your app first. Type or say what you want and it is done right away. To end it, press Escape, choose Stop, say “stop”, or move the mouse. <b>Click text</b> clicks a unique, stationary label.</p>
+<p><b>Think</b> asks local Qwen about recent text. <b>Resume</b> returns to live updates.</p>
+<p>With the screen off, chat continues the bar task. Auto may send complex typed questions to your selected provider. Type “local only” to opt out or “hybrid mode” to restore Auto.</p>
+<div class="confirm"><button class="stop-all">Stop all</button><button id="help-models" aria-haspopup="dialog">Models</button><button id="close-help" autofocus>Got it</button></div>
+</dialog>
+<script src="ui.js"></script></body></html>

@@ -1,0 +1,16 @@
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -1031,11 +1031,11 @@
+     if (!selected_region.is_selected())
+     {
+         frame = zwlr_screencopy_manager_v1_capture_output(
+-            screencopy_manager, 1, chosen_output->output);
++            screencopy_manager, 0, chosen_output->output);
+     } else
+     {
+         frame = zwlr_screencopy_manager_v1_capture_output_region(
+-            screencopy_manager, 1, chosen_output->output,
++            screencopy_manager, 0, chosen_output->output,
+             selected_region.x - chosen_output->x,
+             selected_region.y - chosen_output->y,
+             selected_region.width, selected_region.height);
