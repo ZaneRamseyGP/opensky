@@ -431,6 +431,9 @@ function likeliest(odds) {
     }
   return best;
 }
+// Recognizers make "thank you" out of noise. In a conversation it can be meant.
+let saysThanks = () => false;
+const hearThanks = (when) => void (saysThanks = when);
 // Words that Opensky carries out by itself: Stop, a built-in command or a
 // numbered button. They need no second reading.
 function builtIn(text, language) {
@@ -592,7 +595,8 @@ async function transcribe(wav, request, signal, language, tr, clip) {
     // The plain list has no commas, so its echo is a single item.
     const empty =
       (hint && hint.replace(/[.。]+$/u, "") === trimmed) ||
-      wordless(trimmed, hint);
+      (wordless(trimmed, hint) &&
+        !(saysThanks() && /^thank you[.!]?$/i.test(trimmed)));
     // A long clip has a figure for every half minute. Speech in one is enough.
     const silent = Array.isArray(data.segments)
       ? data.segments
@@ -798,6 +802,7 @@ async function transcribe(wav, request, signal, language, tr, clip) {
   return text;
 }
 module.exports = {
+  hearThanks,
   WhisperUnavailable,
   usePackagedWhisper,
   expectLanguages,

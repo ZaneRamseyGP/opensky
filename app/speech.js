@@ -248,6 +248,8 @@ class Speech {
       this.checked = Math.max(this.checked, blocks);
       return;
     }
+    // "Thank you" doesn't take over from the work. It ends the listening.
+    if (typeof speech === "string" && this.parting?.(speech)) return;
     this.held = false;
     this.interject();
   }
@@ -258,6 +260,7 @@ class Speech {
     this.pending = this.partialRequest = null;
     this.late = [];
     this.start();
+    this.cut = true;
     for (const name of clipState) this[name] = clip[name];
   }
   // A clip that ended before it was turned into text. If that failed, nobody
@@ -266,6 +269,8 @@ class Speech {
     this.late = this.late.filter((late) => late !== clip);
     if (!clip.pending.text && !clip.pending.error && !clip.pending.uncertain)
       return;
+    if (clip.pending.text && this.parting?.(clip.pending.text))
+      return this.parted?.();
     this.interject();
     this.submit(clip.audio, clip.pending);
   }
@@ -305,6 +310,7 @@ class Speech {
     this.submit(audio, pending);
   }
   reset() {
+    this.gate?.reset();
     this.clear();
     for (const { pending } of this.late) pending.controller.abort();
     this.late = [];
@@ -345,7 +351,10 @@ class Speech {
   push(bytes) {
     const data = Buffer.from(bytes);
     if (data.length !== this.rate / 25) return;
-    const loud = this.room.loud(data, !this.active && !!this.recognize);
+    const loud =
+      this.gate && this.active
+        ? this.gate.continuing(data)
+        : this.room.loud(data, !this.active && !!this.recognize);
     this.parts.push(data);
     if (this.overflow) {
       this.parts = this.parts.slice(-14);
@@ -354,14 +363,18 @@ class Speech {
       this.overflow = false;
       this.quiet = 0;
     } else if (!this.active) {
-      if (this.parts.length > 14) this.parts.shift();
+      if (this.parts.length > (this.gate ? 30 : 14)) this.parts.shift();
       this.loud = loud ? this.loud + 1 : 0;
-      if (this.loud >= onsetBlocks) {
+      if (this.gate ? this.gate.push(data) : this.loud >= onsetBlocks) {
         const prefix = this.parts;
         // The work can end while its last interruption is still being read.
         this.held =
           !!this.recognize && (this.working() || this.late.length > 0);
-        if (!this.held) this.start();
+        if (!this.held) {
+          // Whether these words came in the middle of some work.
+          this.cut = false;
+          this.start();
+        }
         this.parts = prefix;
         this.active = true;
         this.blocks = onsetBlocks;

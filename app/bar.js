@@ -1,6 +1,169 @@
 const $ = (id) => document.getElementById(id);
 const input = $("prompt");
 const panel = $("bar");
+// A non-interactive status stays out of the keyboard and approval paths.
+const stripStatus = h("span.strip-status", { hidden: true });
+$("command").append(stripStatus);
+const talkButton = h(
+  "button",
+  {
+    id: "talk",
+    hidden: true,
+    title: "Talk · Stays on until you turn it off or say “thank you”",
+    "aria-label": "Start hands-free listening",
+    onclick: (e) => {
+      if (
+        e.isTrusted &&
+        !talkButton.hidden &&
+        document.hasFocus() &&
+        !document.hidden
+      )
+        void beginVoice(false, undefined, true);
+    },
+  },
+  "Talk",
+);
+let scrollPossible = false,
+  scrollOnly = false,
+  previewScrollId = 0,
+  scrollTimer;
+const scrollButton = h(
+  "button",
+  {
+    id: "scroll-talk",
+    hidden: true,
+    title: "Allow voice scrolling on this Chrome page…",
+    "aria-label": "Review voice scrolling on this Chrome page",
+    onclick: async (e) => {
+      if (
+        !e.isTrusted ||
+        scrollButton.hidden ||
+        !document.hasFocus() ||
+        document.hidden
+      )
+        return;
+      const id = ++previewScrollId;
+      const offer = await sky
+        .invoke("voice", false, undefined, true, "scroll-preview")
+        .catch(() => null);
+      if (
+        id !== previewScrollId ||
+        !offer ||
+        scrollButton.hidden ||
+        !document.hasFocus() ||
+        document.hidden
+      )
+        return;
+      const current = () =>
+        id === previewScrollId &&
+        !$("sheet").hidden &&
+        $("sheet").dataset.kind === "scroll-scope";
+      function dismiss() {
+        if (!current()) return;
+        closeSheet();
+        refresh();
+      }
+      const approve = btn(
+        "pri",
+        "Start for 12s",
+        (event) => {
+          if (
+            !event.isTrusted ||
+            !current() ||
+            !document.hasFocus() ||
+            document.hidden ||
+            input.value.trim() ||
+            voice ||
+            busy ||
+            !scrollPossible
+          )
+            return;
+          dismiss();
+          void beginVoice(false, undefined, true, offer.token);
+        },
+        { id: "start-scroll" },
+      );
+      openSheet(
+        "scroll-scope",
+        h(".scroll-head", null, "Voice scroll"),
+        h(".scroll-tab", { dir: "auto", title: offer.title }, offer.title),
+        h(
+          ".scroll-help",
+          null,
+          "Wait for “Scroll only”. Say “scroll down” or “scroll up” for this page. Say “stop” or use the mouse or keyboard to turn off the local mic.",
+        ),
+        two(btn("sec", "Cancel", dismiss), approve),
+      );
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(dismiss, 15000);
+      announce(
+        "Voice scroll. Confirm the Chrome tab before starting the microphone.",
+      );
+    },
+  },
+  "Scroll…",
+);
+$("go").before(scrollButton, talkButton);
+const collapseChat = h(
+  "button",
+  {
+    id: "collapse-chat",
+    hidden: true,
+    title: "Collapse to the blue button and pause capture",
+    "aria-label": "Collapse chat",
+    onclick: () => sky.send("launcher", "collapse"),
+  },
+  draw("close"),
+);
+const cornerChat = h(
+  "button",
+  {
+    id: "corner-chat",
+    hidden: true,
+    title: "Click to open Opensky · Drag to move",
+    "aria-label": "Open Opensky chat",
+  },
+  h("img", { src: "../assets/icon.svg", alt: "", draggable: "false" }),
+);
+$("command").append(collapseChat);
+panel.append(cornerChat);
+let grip = null,
+  dragged = false;
+cornerChat.onpointerdown = (e) => {
+  if (!e.isPrimary || e.button !== 0) return;
+  dragged = false;
+  grip = {
+    id: e.pointerId,
+    x: e.screenX,
+    y: e.screenY,
+    dx: e.clientX,
+    dy: e.clientY,
+  };
+  cornerChat.setPointerCapture(e.pointerId);
+};
+cornerChat.onpointermove = (e) => {
+  if (!grip || grip.id !== e.pointerId || !(e.buttons & 1)) return;
+  if (!dragged && Math.hypot(e.screenX - grip.x, e.screenY - grip.y) < 4)
+    return;
+  dragged = true;
+  sky.send(
+    "launcher",
+    "move",
+    Math.round(e.screenX - grip.dx),
+    Math.round(e.screenY - grip.dy),
+  );
+};
+cornerChat.onpointerup = cornerChat.onlostpointercapture = () => {
+  grip = null;
+};
+cornerChat.onpointercancel = () => {
+  grip = null;
+  dragged = true;
+};
+cornerChat.onclick = (e) => {
+  if (!dragged || !e.detail) sky.send("launcher", "expand");
+  dragged = false;
+};
 const closeReply = $("close-reply");
 let practice = "";
 const lastBarButton = () => ($("go").hidden ? $("gear") : $("go"));
@@ -18,6 +181,7 @@ let prefs,
   hint = "",
   over = false,
   voice = false,
+  handsFree = false,
   audioReady = false,
   busy = false,
   stream,
@@ -33,25 +197,39 @@ let prefs,
 const video = document.createElement("video");
 video.muted = true;
 
-// The window is transparent, so it must never be larger than what is drawn.
-// Grow it before the bar grows and shrink it after, or the edges are cut off.
-let size = { width: 240, height: 42 },
-  shrink;
+// Match the native surface to the painted strip, even when collapsing a
+// tall reply. A delayed shrink leaves an empty compositor backdrop on X11.
+let size = { width: 240, height: 42 };
 const measure = document.createElement("canvas").getContext("2d");
 function wantedWidth() {
+  if (!scrollButton.hidden) return Math.min(356, screen.availWidth - 24);
+  if (["thread", "steering"].includes($("sheet").dataset.kind))
+    return Math.min(402, screen.availWidth - 24);
   if (!$("sheet").hidden || !$("settings").hidden) return 352;
   // Pointing at the bar shows Settings in the field's room. Growing from the
   // center would move the microphone out from under the pointer.
-  if (mode === "idle" && (!hint || input.value)) return input.value ? 320 : 240;
-  if (mode === "listening" && !said) return 190;
+  if (mode === "idle" && (!hint || input.value))
+    return input.value || (over && prefs?.localTask)
+      ? 320
+      : !talkButton.hidden
+        ? // “Scroll…” shows up when the pointer arrives. Its room is there from
+          // the start, or the microphone would slide away under the click.
+          Math.min(356, screen.availWidth - 24)
+        : handsFree
+          ? 292
+          : 240;
+  if (handsFree && !said) return 292;
+  if (mode === "listening" && !said) return prefs?.localTask ? 240 : 190;
   const style = getComputedStyle(input);
   measure.font = style.font || style.fontSize + " sans-serif";
   const extra = { listening: 180, paused: 88 + $("carry").offsetWidth };
   return Math.min(
     400,
     Math.max(
-      220,
-      Math.ceil(measure.measureText(said || hint).width) + (extra[mode] || 118),
+      handsFree || !talkButton.hidden ? 292 : 220,
+      Math.ceil(measure.measureText(said || hint).width) +
+        (extra[mode] || 118) +
+        (handsFree ? 80 : 0),
     ),
   );
 }
@@ -61,14 +239,13 @@ function resize(width, height) {
   sky.send("resize", width, height);
 }
 function fit() {
+  if (!cornerChat.hidden) return;
   setRoom();
   const width = wantedWidth();
   panel.style.width = width + "px";
   const height = panel.offsetHeight;
   if (!height) return;
-  resize(Math.max(width, size.width), Math.max(height, size.height));
-  clearTimeout(shrink);
-  shrink = setTimeout(() => resize(width, panel.offsetHeight || height), 430);
+  resize(width, height);
 }
 new ResizeObserver(fit).observe(panel);
 // Moving to a shorter display can leave the panel itself unchanged. Fit
@@ -84,8 +261,21 @@ function announce(text) {
   if ($("live").textContent !== text) $("live").textContent = text;
 }
 function refresh() {
+  // A missed phrase can briefly return to idle with Talk still on. Never
+  // allow a settings page to cover its indicator and Stop button.
+  if (handsFree && !$("settings").hidden) {
+    reset();
+    sky.send("stop", "type-instead");
+    return;
+  }
+  collapseChat.hidden = !prefs?.localTask;
   const typed = !!input.value.trim();
-  const idle = mode === "idle";
+  const idle = mode === "idle" || mode === "steering";
+  if (
+    $("sheet").dataset.kind === "scroll-scope" &&
+    (typed || voice || busy || !scrollPossible || mode !== "idle")
+  )
+    closeSheet();
   const running =
     voice || busy || ["listening", "working", "waiting"].includes(mode);
   const recording = mode === "recording";
@@ -101,22 +291,72 @@ function refresh() {
   const back = input.hidden;
   panel.classList.toggle("unseen", unseen);
   input.hidden = !idle && !unseen;
+  if (prefs?.localTask)
+    input.title = prefs.taskAuto
+      ? "Local first · Complex typed questions may use your selected model. Type “models” to change it."
+      : "Local only · Type “hybrid mode” to allow your selected model for complex typed questions.";
   const hasReply = !$("sheet").hidden && $("sheet").dataset.kind === "reply";
   input.placeholder = lesson
     ? lesson.editor
       ? tr("Edit workflow…")
       : tr("Learning · {count}/8", { count: lesson.count })
-    : hasReply
-      ? tr("Ask a follow-up…")
-      : hint || (prefs?.oneWindow ? tr("One window only") : tr("Ask Opensky…"));
+    : mode === "steering"
+      ? "Add a correction…"
+      : !$("sheet").hidden && $("sheet").dataset.kind === "thread"
+        ? "Reply or change direction…"
+        : hasReply
+          ? tr("Ask a follow-up…")
+          : hint ||
+            (prefs?.oneWindow ? tr("One window only") : tr("Ask Opensky…"));
   closeReply.hidden = !!lesson || !hasReply || !idle || running;
   closeReply.title = tr("Close");
   closeReply.setAttribute("aria-label", closeReply.title);
+  const localMic = !!(
+    voice &&
+    (handsFree || (prefs?.localTask && prefs.hears === "here"))
+  );
+  const showRoute =
+    prefs?.localTask &&
+    mode === "idle" &&
+    !typed &&
+    !hint &&
+    $("sheet").hidden &&
+    $("settings").hidden;
+  stripStatus.hidden = !localMic && !showRoute;
+  stripStatus.classList.toggle("live-mic", localMic);
+  stripStatus.classList.toggle("ready-mic", localMic && audioReady);
+  stripStatus.classList.toggle(
+    "short-mic",
+    localMic && !handsFree && (mode !== "listening" || !!said),
+  );
+  stripStatus.textContent = localMic
+    ? audioReady
+      ? handsFree
+        ? scrollOnly
+          ? "Scroll only"
+          : "Hands-free"
+        : "Local mic"
+      : "Starting…"
+    : prefs?.taskAuto
+      ? "Auto"
+      : "Local";
+  stripStatus.title = localMic
+    ? audioReady
+      ? handsFree
+        ? scrollOnly
+          ? "Local mic on · Say “Scroll up”, “Scroll down” or “Stop”"
+          : "Local mic on until you turn it off or say “thank you”"
+        : "Local microphone on"
+      : "Starting local microphone"
+    : input.title;
+  $("stop").title = localMic ? "Stop listening and end task" : tr("Stop");
+  $("stop").setAttribute("aria-label", $("stop").title);
   $("words").hidden = idle || (mode === "listening" && !said);
   $("words").textContent = said;
   $("rec").hidden = !recording;
   $("wave").hidden = mode !== "listening";
-  $("gear").hidden = !idle || !!prefs?.wayland;
+  $("gear").hidden =
+    !idle || localMic || mode === "steering" || !!prefs?.wayland;
   const open = !$("settings").hidden;
   $("gear").replaceChildren(draw(open ? "close" : "gear"));
   $("gear").title = tr(open ? "Close" : "Settings");
@@ -128,14 +368,31 @@ function refresh() {
   // Typing works without a microphone. The button then sends what's written.
   const voiceOff =
     !!lesson || prefs?.oneWindow || prefs?.wayland || prefs?.voice === false;
+  talkButton.hidden = !(
+    prefs?.localTask &&
+    prefs.hears === "here" &&
+    !voiceOff &&
+    !typed &&
+    mode === "idle" &&
+    !running &&
+    !open &&
+    ($("sheet").hidden || ["thread", "reply"].includes($("sheet").dataset.kind))
+  );
+  scrollButton.hidden =
+    talkButton.hidden || !scrollPossible || !$("sheet").hidden || !!hint;
   $("go").hidden =
-    running || recording || ["paused", "done"].includes(mode)
+    (running && !(mode === "steering" && typed)) ||
+    recording ||
+    ["paused", "done"].includes(mode)
       ? true
       : voiceOff && !typed;
   $("go").classList.toggle("mic", !typed);
   $("go").classList.toggle("stop", typed);
   $("go").replaceChildren(draw(typed ? "send" : "mic"));
-  $("go").title = tr(typed ? "Send" : "Start listening");
+  $("go").title =
+    !typed && !talkButton.hidden
+      ? "Talk · Stays on until you turn it off or say “thank you”"
+      : tr(typed ? "Send" : "Start listening");
   $("go").setAttribute("aria-label", $("go").title);
   if (mode === "listening") wave.start();
   else wave.stop();
@@ -167,6 +424,10 @@ function answerUpdate(action = "dismiss") {
   updateRequest = undefined;
 }
 function closeSheet() {
+  if ($("sheet").dataset.kind === "scroll-scope") {
+    ++previewScrollId;
+    clearTimeout(scrollTimer);
+  }
   answerUpdate();
   carryOn = undefined;
   $("sheet").hidden = true;
@@ -323,8 +584,90 @@ function fail(e) {
     right: { label: tr("OK"), act: "dismiss" },
   });
 }
-function finish({ kind, text, notice: problem }) {
+function taskButton(label, fn, primary = false) {
+  return h(
+    "button.btn.sm." + (primary ? "pri" : "sec"),
+    {
+      onclick: (e) => {
+        if (!e.isTrusted) return;
+        e.currentTarget.disabled = true;
+        if (fn() === false) e.currentTarget.disabled = false;
+      },
+    },
+    label,
+  );
+}
+function showTask({
+  text,
+  source,
+  goal,
+  paused,
+  checks,
+  buttons,
+  auto,
+  suggestion,
+}) {
+  $("sheet").dataset.suggestion = suggestion || "";
+  show(voice ? "listening" : "idle");
+  const details = checks?.length
+    ? h(
+        "details.taskchecks",
+        null,
+        h("summary", null, "What I checked"),
+        h(
+          "p",
+          null,
+          checks.map((x) => x.replace(/^skill:/, "Guide · ")).join(" · "),
+        ),
+      )
+    : null;
+  const stepNodes = (buttons || []).map((b) =>
+    taskButton(
+      b.label,
+      () => {
+        if (input.value.trim()) {
+          input.focus();
+          refresh();
+          return false;
+        }
+        sky.send("next", "task", b.id);
+      },
+      b.primary,
+    ),
+  );
+  openSheet(
+    "thread",
+    h(
+      ".tasktop",
+      null,
+      h("span", null, (paused ? "Paused · " : "") + source),
+      h(
+        "span.taskmode",
+        {
+          title:
+            "Say or type “local only”. Type “hybrid mode” to turn automatic use back on.",
+        },
+        auto ? "Auto" : "Local only",
+      ),
+    ),
+    goal && h(".taskgoal", { title: goal, dir: "auto" }, goal),
+    h(".tasktext", { tabindex: "0", dir: "auto" }, text),
+    details,
+    stepNodes.length > 0 && h(".taskbuttons", null, ...stepNodes),
+    h(
+      ".tasklinks",
+      null,
+      taskButton("History", () => sky.send("command", "show task history")),
+      taskButton("Browser", () => sky.send("command", "browser tools")),
+      taskButton("Open Live", () => sky.send("command", "Open Live")),
+      taskButton("End task", () => sky.send("command", "end task")),
+    ),
+  );
+  announce(text);
+}
+function finish({ kind, text, notice: problem, ...props }) {
   clearTimeout(startErrorTimer);
+  if (kind === "thread") return showTask({ text, ...props });
   if (kind === "notice") return notice(problem);
   if (kind === "paused") return show("paused", text);
   if (kind === "missed" && !text) return show(voice ? "listening" : "idle");
@@ -349,6 +692,13 @@ function finish({ kind, text, notice: problem }) {
 }
 
 panel.onmouseenter = () => {
+  // Keep the mic and × still while moving the pointer onto them.
+  if (prefs?.localTask) return;
+  over = true;
+  refresh();
+};
+input.onclick = () => {
+  if (!prefs?.localTask) return;
   over = true;
   refresh();
 };
@@ -356,10 +706,36 @@ panel.onmouseleave = () => {
   over = false;
   refresh();
 };
-input.oninput = () => {
+let preparing = false;
+input.oninput = (event) => {
   typing();
+  if (handsFree && event.isTrusted) {
+    reset();
+    sky.send("stop", "type-instead");
+  }
   refresh();
-  if (!lesson && !prefs?.wayland && input.value.length === 1) sky.send("warm");
+  if (prefs?.localTask) {
+    if (!event.isTrusted || document.activeElement !== input) return;
+    const text = input.value.trimStart();
+    if (!text && preparing) {
+      preparing = false;
+      sky.send("warm", "discard");
+    } else if (
+      !preparing &&
+      text.length >= 6 &&
+      text.length <= 160 &&
+      /^(?:(?:hey )?(?:can|could|would|will) you|i (?:want|need|would like)|(?:please )?(?:show me|take me|help me|where|find|locate|look for|which|how much|how many|how do|do i|is there|what time|what does|does the))\b/i.test(
+        text,
+      )
+    ) {
+      // Only this fixed, local hint crosses IPC. Never send partial typing.
+      preparing = true;
+      const navigation =
+        /^(?:please )?(?:find|locate|look for|take me to)\b/i.test(text);
+      sky.send("warm", navigation ? "navigation" : "decision");
+    }
+  } else if (!lesson && !prefs?.wayland && input.value.length === 1)
+    sky.send("warm");
 };
 $("gear").onfocus = () => {
   over = true;
@@ -381,15 +757,19 @@ function releaseDisplay() {
   frameCanvas.width = 0;
   current?.getTracks().forEach((t) => t.stop());
 }
-function reset() {
+function muteMic() {
   version++;
-  releaseDisplay();
   clearTimeout(audioTimer);
   context?.close();
   context = null;
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
-  voice = audioReady = busy = waiting = false;
+  voice = handsFree = audioReady = waiting = scrollOnly = false;
+}
+function reset() {
+  muteMic();
+  releaseDisplay();
+  busy = false;
   if (!["idle", "done", "paused"].includes(mode)) show("idle");
   refresh();
 }
@@ -401,21 +781,47 @@ function stopListening() {
   sky.send("stop");
 }
 let silent = false;
-async function startVoice(automatic, trialId) {
+// A local version can offer a microphone that doesn't hear what the speakers
+// play. Chromium's own echo cancellation only knows the sound of this app.
+async function openMicrophone() {
+  const devices = navigator.mediaDevices;
+  const clear = (
+    (await devices.enumerateDevices?.().catch(() => [])) ?? []
+  ).find((d) => d.kind === "audioinput" && d.label === "Opensky microphone");
+  const open = (more) =>
+    devices
+      .getUserMedia({
+        audio: { channelCount: 1, noiseSuppression: true, ...more },
+      })
+      .catch(() => null);
+  return (
+    (clear &&
+      (await open({
+        deviceId: { exact: clear.deviceId },
+        echoCancellation: false,
+        autoGainControl: true,
+      }))) ||
+    open({ echoCancellation: true })
+  );
+}
+async function startVoice(automatic, trialId, continuous, scope) {
   const v = version;
-  const session = await sky.invoke("voice", automatic, trialId);
+  const session = await sky.invoke(
+    "voice",
+    automatic,
+    trialId,
+    ...(continuous || scope ? [continuous] : []),
+    ...(scope ? [scope] : []),
+  );
   if (v !== version || !session) return;
+  handsFree = session.continuous === true;
+  scrollOnly = session.scrollOnly === true;
+  if (scrollOnly !== !!scope || (scrollOnly && (!handsFree || session.capture)))
+    return endTalk();
   voice = true;
+  if (handsFree && (document.hidden || !$("settings").hidden)) return endTalk();
   show("listening");
-  const mic = await navigator.mediaDevices
-    .getUserMedia({
-      audio: {
-        channelCount: 1,
-        echoCancellation: true,
-        noiseSuppression: true,
-      },
-    })
-    .catch(() => null);
+  const mic = await openMicrophone();
   if (v !== version) {
     mic?.getTracks().forEach((t) => t.stop());
     return;
@@ -437,17 +843,27 @@ async function startVoice(automatic, trialId) {
     reset();
   }
   const track = mic.getAudioTracks()[0];
-  if (!track || track.readyState === "ended") return audioFailed();
+  if (!track || track.readyState === "ended" || track.enabled === false)
+    return audioFailed();
   track.onended = audioFailed;
   // Even complete silence produces a block every 20 ms. Start the deadline
   // after permission is granted, and avoid scheduling a timer per block.
   let lastBlock = performance.now();
   function checkAudio() {
     if (v !== version) return;
-    const remaining = 5000 - (performance.now() - lastBlock);
+    // Chromium can supply a muted track while the device is opening.
+    // Give it a short start window, without counting silent filler as input.
+    const limit = !audioReady && track.muted ? 1500 : 5000;
+    const remaining = limit - (performance.now() - lastBlock);
     if (remaining <= 0) return audioFailed();
     audioTimer = setTimeout(checkAudio, remaining);
   }
+  track.onmute = () => {
+    if (v !== version) return;
+    if (audioReady) return audioFailed();
+    clearTimeout(audioTimer);
+    checkAudio();
+  };
   checkAudio();
   const rate = session.rate || 24000;
   context = new AudioContext({ sampleRate: rate });
@@ -457,6 +873,12 @@ async function startVoice(automatic, trialId) {
   processor.onprocessorerror = audioFailed;
   processor.port.onmessage = ({ data }) => {
     if (!voice || v !== version) return;
+    if (track.readyState === "ended" || track.enabled === false)
+      return audioFailed();
+    if (track.muted) {
+      if (audioReady) audioFailed();
+      return;
+    }
     if (data?.byteLength !== rate / 25) return audioFailed();
     lastBlock = performance.now();
     if (!audioReady) {
@@ -484,9 +906,11 @@ async function startVoice(automatic, trialId) {
 }
 $("command").onsubmit = async (e) => {
   e.preventDefault();
+  if (mode === "steering" && !input.value.trim()) return;
   if (input.value.trim()) {
     clearTimeout(startErrorTimer);
     closeSheet();
+    preparing = false;
     // Keep a rejected edit in place. Only the main process can end review.
     if (lesson?.editor) sky.send("command", input.value, lesson.editor);
     else {
@@ -497,6 +921,9 @@ $("command").onsubmit = async (e) => {
   } else if (carryOn) carryOn.onclick();
   else if (lesson || prefs?.wayland || prefs?.voice === false) return;
   else if (voice) sky.send("stop");
+  // It listens on until the person ends it: here, or with "thank you" or "we're done".
+  else if (prefs?.localTask && prefs.hears === "here")
+    await beginVoice(false, undefined, true);
   else await beginVoice();
 };
 // A second press while voice is still connecting would open another
@@ -505,13 +932,18 @@ let starting;
 // Stop clears the bar before a startup error shows. Only a new message or
 // request may replace that error.
 let startErrorTimer;
-async function beginVoice(automatic = false, trialId) {
+async function beginVoice(
+  automatic = false,
+  trialId,
+  continuous = false,
+  scope,
+) {
   if (lesson || starting === version) return;
   clearTimeout(startErrorTimer);
   if ($("sheet").dataset.kind === "offer") closeSheet();
   const requested = (starting = version);
   try {
-    await startVoice(automatic, trialId);
+    await startVoice(automatic, trialId, continuous, scope);
   } catch (e) {
     // Stop can close the AudioContext while addModule is still loading.
     // A cancelled start must never shut down the next recording.
@@ -532,6 +964,7 @@ async function listenOnOpen() {
   opened = false;
   if (
     lesson ||
+    prefs.localTask ||
     prefs.oneWindow ||
     !prefs.onboarded ||
     !prefs.configured ||
@@ -560,7 +993,8 @@ function typing() {
   // After a pause the microphone can still be on.
   if (!quiet) {
     reset();
-    sky.send("stop");
+    if (prefs?.localTask) sky.send("stop", "type-instead");
+    else sky.send("stop");
   }
 }
 // A key pressed anywhere else in the bar, such as on Stop.
@@ -586,10 +1020,22 @@ closeReply.onclick = () => {
   refresh();
   sky.send("hide");
 };
-$("stop").onclick = () => sky.send("stop");
+function endTalk() {
+  if (handsFree) reset();
+  sky.send("stop");
+}
+$("stop").onclick = endTalk;
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden || !handsFree) return;
+  sky.send("launcher", "talk-hidden");
+});
 $("carry").onclick = () => sky.send("next", "carry");
 document.onkeydown = (e) => {
   if (e.isComposing) return;
+  if (!cornerChat.hidden) {
+    if (e.key === "Escape") sky.send("hide");
+    return;
+  }
   // Sending clears the prompt and turns Send into the microphone button.
   // A held Enter on either control must not toggle voice.
   if (
@@ -623,6 +1069,10 @@ document.onkeydown = (e) => {
     return sky.send("next", e.shiftKey ? "practice:last" : "practice");
   }
   if (e.key !== "Escape") return typeInstead(e);
+  if (handsFree) {
+    e.preventDefault();
+    return endTalk();
+  }
   if (!$("settings").hidden) settingsBack();
   else if (lesson) sky.send("stop");
   else if (!$("sheet").hidden) {
@@ -630,6 +1080,8 @@ document.onkeydown = (e) => {
     if (kind === "notice" && updateRequest === undefined)
       sky.send("next", "dismiss");
     if (kind === "offer" && closing) sky.send("next", closing);
+    if (kind === "thread" && $("sheet").dataset.suggestion)
+      sky.send("next", "dismissSuggestion", $("sheet").dataset.suggestion);
     closeSheet();
     refresh();
   } else sky.send("hide");
@@ -846,6 +1298,41 @@ function record(seconds) {
 }
 sky.on("ui", async (name, data) => {
   switch (name) {
+    case "scrollPossible":
+      scrollPossible = data === true;
+      if (!scrollPossible) ++previewScrollId;
+      refresh();
+      break;
+    case "corner":
+      over = false;
+      grip = null;
+      dragged = false;
+      if (data) {
+        // Preserve an unsent draft in the mounted input. Never leave a
+        // pending approval on the screen after the task was interrupted.
+        reset();
+        closeSheet();
+        if (!$("settings").hidden) closeSettings();
+        mode = "idle";
+        hint = said = "";
+        clearTimeout(doneTimer);
+      }
+      panel.classList.toggle("corner", data);
+      cornerChat.hidden = !data;
+      if (data) cornerChat.focus({ preventScroll: true });
+      else {
+        // Re-send the measured width even when a reopened draft still
+        // has the exact dimensions it had before the native shrink.
+        size = { width: 36, height: 36 };
+        refresh();
+        input.focus({ preventScroll: true });
+      }
+      break;
+    case "micOff":
+      muteMic();
+      if (mode === "listening") show("working");
+      refresh();
+      break;
     case "prefs":
       applyPrefs(data);
       break;
@@ -909,8 +1396,52 @@ sky.on("ui", async (name, data) => {
       if (voice) waiting = false;
       show("working", data);
       break;
+    case "steering":
+      clearTimeout(doneTimer);
+      clearTimeout(startErrorTimer);
+      mode = "steering";
+      said = hint = "";
+      if (
+        prefs.localTask &&
+        /^(?:Reading visible controls|Checking the field|Checking the control|Checking Chrome’s Find field)/.test(
+          data,
+        )
+      ) {
+        closeSheet();
+        show("working", data);
+        break;
+      }
+      openSheet(
+        "steering",
+        h(
+          ".tasktop",
+          null,
+          h("span", null, data),
+          taskButton("Pause", () => sky.send("command", "pause")),
+        ),
+      );
+      if (document.hasFocus()) input.focus();
+      announce(data);
+      break;
+    case "clearTask":
+      if (
+        ["steering", "thread"].includes($("sheet").dataset.kind) ||
+        (handsFree && $("sheet").dataset.kind === "reply")
+      ) {
+        closeSheet();
+        show("idle");
+      }
+      break;
     case "listening":
-      if (voice) show("listening");
+      if (voice) {
+        // Show completed replies between requests, never behind a new one.
+        if (
+          handsFree &&
+          ["thread", "steering", "reply"].includes($("sheet").dataset.kind)
+        )
+          closeSheet();
+        show("listening");
+      }
       break;
     case "answering": {
       clearTimeout(startErrorTimer);
@@ -935,7 +1466,10 @@ sky.on("ui", async (name, data) => {
       break;
     case "busy":
       busy = data;
-      if (!busy && ["working", "recording", "waiting"].includes(mode))
+      if (
+        !busy &&
+        ["working", "recording", "waiting", "steering"].includes(mode)
+      )
         show(voice ? "listening" : "idle");
       refresh();
       break;

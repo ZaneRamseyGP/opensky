@@ -13,7 +13,9 @@ const {
 const { View, desktopTool, zoomInstructions } = require("./zoom");
 const { complete } = require("./complete");
 const { pointTarget } = require("./controls/map");
+const { named } = require("./controls/cost");
 const { instructions } = require("./realtime");
+const path = require("node:path");
 
 const { Speech, noTranscript } = require("./speech");
 const {
@@ -132,6 +134,48 @@ const answerRules =
 const taskRules =
   ' Reply with JSON only. Give the next step as {"steps":[...]}. Actions: click, double_click and right_click take x and y, the middle of the thing to click. scroll takes dy, positive for down. type and press take text. open takes the name of an app in text. Every step takes effect, usually "none". When the screen shows that the request is finished, reply {"answer":"Done"}.';
 
+// One named control needs only a place, in the form the small model was
+// trained on. Asking first whether it can be seen stops most guesses.
+const place = {
+  type: "object",
+  properties: {
+    visible: { type: "boolean" },
+    point_2d: { type: "array", items: at(1000), minItems: 2, maxItems: 2 },
+  },
+  required: ["visible", "point_2d"],
+  additionalProperties: false,
+};
+const clickName = (text) =>
+  text
+    .trim()
+    .replace(/^(?:please )?(?:click|tap)(?: on)? /i, "")
+    .replace(/(?: once)?[.!]?$/i, "");
+const placeRequest = (text) =>
+  "Is " +
+  clickName(text) +
+  " visible in this screenshot? Output visible as true or false, and its point_2d coordinates, using JSON format.";
+// The person's own words decide whether the click could cost something. A
+// position alone says nothing about that, so never let it look harmless.
+const clickAt = (x, y, text) =>
+  JSON.stringify({
+    steps: [
+      { action: "click", x, y, effect: named(clickName(text)) ?? "none" },
+    ],
+  });
+const notFound = JSON.stringify({
+  answer: "I couldn’t find that on the screen. I haven’t clicked.",
+});
+
+// Opensky Local keeps its own modules in local/. Other builds don't
+// have them, and then everything stays with the model chosen in Settings.
+function local(name) {
+  try {
+    return require(path.join(__dirname, "../local/live", name));
+  } catch {
+    return undefined;
+  }
+}
+
 // It did this just now, or it goes back and forth between the same two steps.
 // The same click or text again is one too many. Pressing Tab or scrolling a few
 // times can be what somebody asked for. Waiting in between makes no difference.
@@ -168,6 +212,34 @@ function marker(content, text) {
   ]);
 }
 
+// Only an explicit request for one ordinary click ends at dispatch. A
+// question, a conditional, a requested check or a longer job still needs
+// the next observation. This never grants permission for an action.
+function requestsOneClick(text) {
+  return (
+    typeof text === "string" &&
+    /^(?:please )?(?:click|tap)(?: on)? (?:the )?(?!the )(?:[a-z0-9][a-z0-9'-]* ){1,6}(?:button|link|icon|tab|square|circle|rectangle|triangle|tile|symbol|shape|dot|checkbox|switch|option)(?: once)?[.!]?$/i.test(
+      text.trim(),
+    ) &&
+    !/\b(?:and|or|then|if|when|unless|after|before|while|until|except|not|never|again|twice|thrice|double|times|each|both|every|all|verify|check|confirm|wait|tell|read|type|press|send|repeat)\b/i.test(
+      text,
+    )
+  );
+}
+
+// Any other wording that still names one thing to click once. Only the cloud
+// model gets these as a single place. It can also say that nothing matches.
+function namesOneTarget(text) {
+  return (
+    typeof text === "string" &&
+    text.length <= 120 &&
+    /^(?:please )?(?:click|tap)(?: on)? [^\n,;:?|]+$/i.test(text.trim()) &&
+    !/\b(?:and|or|then|if|when|unless|after|before|while|until|except|not|never|again|twice|thrice|double|times|each|both|every|all|it|this|that|these|those|them|here|there|something|anything)\b/i.test(
+      text,
+    )
+  );
+}
+
 class LocalVision {
   constructor(_, callbacks, request = fetch) {
     Object.assign(this, callbacks);
@@ -178,16 +250,26 @@ class LocalVision {
     this.here = this.provider === "here";
     this.studio = this.here || this.provider === "studio";
     this.rate = 16000;
+    // Only for Opensky Local, and off there unless screen sharing with the fast
+    // cloud model is turned on. In the regular app, a person who chose the model
+    // on this computer keeps every picture here.
+    if (this.here && this.localVersion) this.cloudClick = local("cloud-click");
     this.speech = new Speech(
       () => {
         this.interrupt();
         this.status("Listening…");
       },
-      (audio, pending) => this.ask(null, audio, pending),
+      (audio, pending) => {
+        this.muteTurn?.();
+        return this.ask(null, audio, pending);
+      },
       this.prepare,
       this.rate,
       this.working,
     );
+    if (this.here && this.voiceGate) this.speech.gate = this.voiceGate;
+    this.speech.parting = this.parting;
+    this.speech.parted = this.parted;
     this.speech.useLocalTranscription(
       (audio, signal, clip) =>
         transcribe(audio, this.request, signal, this.language, this.tr, clip),
@@ -299,6 +381,44 @@ class LocalVision {
       throw Error("The local model stopped before finishing its reply.");
     return message.content;
   }
+  // Where the fast cloud model sees one named control, as the usual reply.
+  // Undefined when it gave no usable answer and the local model has to look.
+  async locateInCloud(frame, text, signal, before) {
+    this.status(this.cloudClick.asking ?? "Asking Claude…");
+    const found = await this.cloudClick.locate({ frame, text, signal, before });
+    if (found) return clickAt(found.x, found.y, text);
+    if (found === null) return notFound;
+  }
+  // The same, from the small model on this computer.
+  async locateHere(image, text, signal) {
+    const reply = await this.complete(
+      [
+        {
+          role: "user",
+          content: [image, { type: "text", text: placeRequest(text) }],
+        },
+      ],
+      false,
+      signal,
+      { schema: place },
+    );
+    if (signal.aborted) return;
+    let visible, point;
+    try {
+      ({ visible, point_2d: point } = JSON.parse(reply));
+    } catch {
+      // Handled below, like any other unusable reply.
+    }
+    if (visible === false) return notFound;
+    if (
+      visible !== true ||
+      !Array.isArray(point) ||
+      point.length !== 2 ||
+      !point.every((n) => Number.isInteger(n) && n >= 0 && n <= 1000)
+    )
+      throw Error("Invalid model response.");
+    return clickAt(...point, text);
+  }
   async ask(text, audio, pending) {
     if (this.closed) return;
     this.round?.abort();
@@ -312,6 +432,13 @@ class LocalVision {
         if (signal.aborted) return;
         if (!text) return noTranscript(this, pending);
         this.partial?.(text);
+        if (
+          this.here &&
+          this.desktopTurn &&
+          (await this.desktopTurn(text, signal))
+        )
+          return;
+        if (signal.aborted) return;
         const workflow = this.workflow?.(text);
         if (workflow) {
           const result = await workflow;
@@ -363,7 +490,27 @@ class LocalVision {
               },
               ...this.history,
             ]);
-      if (this.here && !target && !dialogue) {
+      // A named color and shape already has an exact finder on this computer.
+      const locating =
+        this.here &&
+        !target &&
+        !dialogue &&
+        !local("visual-shapes")?.request(text);
+      const oneClick = locating && requestsOneClick(text);
+      const cloud =
+        locating &&
+        this.cloudClick?.ready() === true &&
+        (oneClick || namesOneTarget(text));
+      if (cloud) this.cloudClick.prepare();
+      // One named thing to click is something to do. Asking the small model
+      // whether it is would only cost time.
+      if (
+        this.here &&
+        !target &&
+        !dialogue &&
+        !cloud &&
+        !requestsOneClick(text)
+      ) {
         this.arm();
         this.status("Looking…");
         const kind = await this.sort(text, signal);
@@ -395,6 +542,9 @@ class LocalVision {
           if (!answer.trim()) throw Error("Missing local model response.");
           return this.answer(text, answer);
         }
+        const before =
+          cloud && !i ? await this.cloudClick.scope?.(signal) : undefined;
+        if (signal.aborted) return;
         const shot = await view.read(() => !signal.aborted, box);
         if (signal.aborted) return;
         const { image, prompt: mode, hint } = shot;
@@ -430,11 +580,21 @@ class LocalVision {
                 images: [frame.split(",")[1]],
               },
         );
-        this.status("Thinking locally…");
+        const first = !i && !hint;
         const beforeAction = this.showStop?.();
-        const content = await this.timed(
-          this.complete(messages, !!target, signal),
-        );
+        let content;
+        if (cloud && first)
+          content = await this.locateInCloud(frame, text, signal, before);
+        if (signal.aborted) return;
+        const placed = content !== undefined;
+        if (!placed) {
+          this.status("Thinking locally…");
+          content = await this.timed(
+            oneClick && first
+              ? this.locateHere(messages.at(-1).content[0], text, signal)
+              : this.complete(messages, !!target, signal),
+          );
+        }
         if (signal.aborted) return;
         if (target) {
           await beforeAction?.();
@@ -495,6 +655,18 @@ class LocalVision {
             "Nothing changed on screen. Reply again for the same request and follow the schema exactly.";
           continue;
         }
+        const single =
+          this.here &&
+          !audio &&
+          !acted &&
+          !rejected &&
+          checked.length === 1 &&
+          checked[0].action === "click" &&
+          Number.isFinite(checked[0].x) &&
+          Number.isFinite(checked[0].y) &&
+          (placed || requestsOneClick(text));
+        const terminal =
+          single && this.actOnce && this.terminalReview?.() === true;
         // Compare full-screen coordinates, even when the model used a
         // close-up for one of the attempts. Never repeat an uncertain click.
         const comparison = this.here && view.forComparison(checked);
@@ -503,8 +675,24 @@ class LocalVision {
             text,
             "Opensky did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.",
           );
-        const result = await view.act(checked);
+        const result = await (terminal
+          ? this.actOnce(checked)
+          : view.act(checked));
         if (signal.aborted) return;
+        // act() has already completed approval, the actual input and the
+        // guard's screen check. A second model call often asks to repeat it.
+        if (single && this.clickSent?.() === true)
+          return this.done(
+            "Sent one click to the reviewed target. Check the app for the result.",
+          );
+        if (terminal)
+          return this.done(
+            "Paused · I couldn’t verify the click. Check the app before trying again.",
+          );
+        // The cloud placed the click. Don't load the local model only to look
+        // at the result, and don't claim to know it.
+        if (placed)
+          return this.done("Check the app to see whether that click worked.");
         if (!view.unsent) past.push(comparison);
         acted = true;
         if (result) messages.push({ role: "user", content: result });

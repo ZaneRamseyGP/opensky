@@ -96,6 +96,7 @@ window.addEventListener("focus", () => {
 
 function aiLine() {
   if (!prefs.configured) return tr("Not set up yet");
+  if (prefs.localTask) return "Claude. Offline: " + here();
   const name = modelName(prefs.model);
   return tr(serviceName(prefs.provider)) + (name ? ", " + name : "");
 }
@@ -281,6 +282,10 @@ const pages = {
         prefs.configured ? aiStatus() : tr("Not set up yet"),
         { value: tr("Switch") },
       ),
+      prefs.localTask &&
+        tip(
+          "Claude does the work, through your sign-in. This model steps in without internet. Another AI here replaces both and turns off the fast path.",
+        ),
       list.length > 0 && h(".lab", null, tr("Model")),
       list.length > 0 &&
         choices(
@@ -505,7 +510,7 @@ const pages = {
       choices(
         tr("Ask before"),
         [
-          {
+          !prefs.localTask && {
             value: "matters",
             title: tr("Only when it matters"),
             detail: tr("Moving, sending, buying, deleting or recording."),
@@ -521,7 +526,7 @@ const pages = {
             title: tr("Never"),
             detail: tr("Opensky acts without checking with you."),
           },
-        ],
+        ].filter(Boolean),
         prefs.reviewMode,
         attempt((mode) => set("reviewMode", mode)),
       ),

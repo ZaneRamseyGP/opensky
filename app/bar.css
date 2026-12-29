@@ -1,37 +1,154 @@
 /* The bar and the sheet that opens below it. See design/COMPONENTS.md. */
+/* The native window is the size of the surface. Keep corners transparent,
+   and all edges inside the shape to avoid rectangular compositor shadows. */
+html,
+body {
+  background: transparent;
+}
 #bar {
-  --command-height: 42px;
-  border-radius: var(--radius-sheet);
+  /* Linux also gets the Windows token overrides. Tie just this outline to
+     the native window mask, independent of the shared control corners. */
+  --strip-height: 42px;
+  --command-height: var(--strip-height);
+  --strip-radius: calc(var(--strip-height) / 2);
+  --strip-top: color-mix(
+    in srgb,
+    var(--color-surface-solid) 90%,
+    var(--color-off)
+  );
+  --strip-base: color-mix(
+    in srgb,
+    var(--color-surface-solid),
+    var(--color-off)
+  );
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--color-shadow) 64%, transparent),
+      var(--color-shadow)
+    ),
+    var(--strip-base);
+  border-radius: var(--space-5);
+  box-shadow: inset 0 0 0 1px var(--color-fill-hover);
   margin: 0 auto;
   overflow: hidden;
-  transition: width var(--motion-move) var(--ease-out);
   width: 240px;
+}
+#bar:has(#sheet[hidden]):has(#settings[hidden]) {
+  border-radius: var(--strip-radius);
 }
 #command {
   align-items: center;
   display: flex;
-  gap: 9px;
-  height: var(--command-height);
-  padding: 0 6px 0 7px;
+  gap: var(--space-2);
+  height: var(--strip-height);
+  padding: 0 6px 0 8px;
 }
 #command img {
   -webkit-app-region: drag;
-  border-radius: var(--radius-small);
+  border-radius: 50%;
   flex: none;
+  height: 26px;
+  width: 26px;
+}
+#command:has(#collapse-chat:not([hidden])) {
+  gap: 4px;
+  padding-right: 5px;
+}
+#command:has(#collapse-chat:not([hidden])) .strip-status:not(.short-mic) {
+  padding: 0 4px;
+  margin-right: 3px;
+}
+#command:has(#collapse-chat:not([hidden])) #prompt {
+  padding: 0 1px;
+}
+#command:has(#collapse-chat:not([hidden])) #prompt::placeholder {
+  font-size: var(--size-caption);
+}
+#bar:not(.wide)
+  #command:has(#collapse-chat:not([hidden]))
+  #gear:not(:focus-visible) {
+  margin-left: -4px;
+}
+#collapse-chat {
+  order: 3;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
   height: 28px;
-  width: 28px;
+  margin-left: -2px;
+  background: transparent;
+  color: var(--color-text-2);
+  border-radius: 50%;
+  -webkit-app-region: no-drag;
+}
+#collapse-chat svg {
+  height: 20px;
+  width: 20px;
+  stroke-width: 2;
+}
+#collapse-chat:hover {
+  color: var(--color-text);
+}
+#collapse-chat:focus-visible {
+  outline-offset: -2px;
+}
+#bar.corner {
+  width: 36px !important;
+  height: 36px;
+  background: none;
+  box-shadow: none;
+  border-radius: 50%;
+}
+#bar.corner > :not(#corner-chat) {
+  display: none;
+}
+#corner-chat,
+#corner-chat img {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  -webkit-app-region: no-drag;
+}
+#corner-chat:hover img {
+  filter: brightness(1.09);
+}
+#corner-chat {
+  touch-action: none;
+}
+#corner-chat img {
+  pointer-events: none;
+}
+#corner-chat:active {
+  cursor: grabbing;
+}
+#corner-chat:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -3px;
+}
+#corner-chat:active img {
+  filter: brightness(0.91);
+}
+#prompt,
+#words {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
 }
 #prompt {
   background: none;
   border: 0;
-  flex: 1;
-  min-width: 0;
+  caret-color: var(--color-ice);
   outline: 0;
-  text-overflow: ellipsis;
+  padding: 0 2px;
   user-select: text;
 }
 #prompt::placeholder {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   opacity: 1;
 }
 /* While Opensky listens or is paused, the first key already goes in here. */
@@ -41,23 +158,20 @@
   width: 0;
 }
 #words {
-  flex: 1;
-  letter-spacing: -0.01em;
-  min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 #wave {
   flex: none;
-  height: 26px;
+  height: 24px;
+  min-width: 0;
   width: 104px;
 }
 .listening:not(.heard) #wave {
   flex: 1;
 }
 .heard #wave {
-  width: 56px;
+  width: 48px;
 }
 #rec {
   background: var(--color-stop);
@@ -67,17 +181,142 @@
   margin: 0 2px;
   width: 9px;
 }
+.strip-status {
+  order: 1;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  border-radius: var(--strip-radius);
+  padding: 0 8px;
+  font-size: var(--size-system);
+  font-weight: 550;
+  letter-spacing: 0.005em;
+  color: var(--color-text-2);
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  white-space: nowrap;
+}
+.strip-status.live-mic {
+  background: transparent;
+  padding: 0 2px;
+  color: var(--color-text-2);
+}
+.strip-status.live-mic::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-warn);
+  flex: none;
+}
+.strip-status.ready-mic {
+  color: var(--color-ok);
+}
+.strip-status.ready-mic::before {
+  background: currentColor;
+}
+.strip-status.short-mic {
+  overflow: hidden;
+  width: 11px;
+  flex: none;
+}
+#command .rnd {
+  order: 2;
+}
+#scroll-talk,
+#talk {
+  order: 2;
+  flex: none;
+  min-height: 27px;
+  padding: 0 9px;
+  font-size: var(--size-caption);
+  font-weight: 600;
+  color: var(--color-ice);
+  background: color-mix(in srgb, var(--color-sky) 14%, transparent);
+  border-radius: var(--strip-radius);
+}
+#scroll-talk {
+  color: var(--color-text-2);
+  background: var(--color-fill);
+}
+.scroll-head {
+  font-weight: 600;
+  font-size: var(--size-body);
+  color: var(--color-text);
+}
+.scroll-tab {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-ice);
+  font-size: var(--size-caption);
+  line-height: 1.6;
+  margin-top: 3px;
+}
+.scroll-help {
+  font-size: var(--size-caption);
+  line-height: 1.45;
+  color: var(--color-text-2);
+  margin: 7px 0 14px;
+}
+#scroll-talk:hover,
+#talk:hover {
+  background: color-mix(in srgb, var(--color-sky) 26%, transparent);
+  color: var(--color-text);
+}
+/* A reply can grow wider before the compositor finishes resizing the
+   window. Keep the live indicator and Stop inside the current viewport. */
+#command:has(.strip-status.live-mic) {
+  box-sizing: border-box;
+  max-width: 100vw;
+}
+#command .rnd:focus-visible {
+  outline-offset: 1px;
+}
+#command .rnd svg {
+  height: 17px;
+  width: 17px;
+}
+#go.mic {
+  background: color-mix(in srgb, var(--color-sky) 18%, var(--strip-top));
+  color: var(--color-key-face);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--color-sky) 32%, transparent);
+}
+#go.mic:hover {
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-sky) 40%, var(--strip-top));
+}
+#go.stop {
+  background: var(--color-key-face);
+}
+#go.stop:hover {
+  background: var(--color-primary);
+}
+#stop {
+  background: var(--color-stop);
+  color: var(--color-on-light);
+}
+#stop:hover {
+  background: color-mix(in srgb, var(--color-stop) 78%, var(--color-primary));
+}
 /* Always in the Tab order, but it takes no room until it’s needed. Then it
    takes room from the field, so the bar and the microphone stay put. */
 #gear {
-  margin-left: -9px;
+  margin-left: calc(-1 * var(--space-2));
   opacity: 0;
   overflow: hidden;
   transition:
-    margin var(--motion-quick) var(--ease-out),
     opacity var(--motion-quick),
-    width var(--motion-quick) var(--ease-out);
+    background var(--motion-quick);
   width: 0;
+  background: transparent;
+  color: var(--color-text-2);
+}
+#gear:hover {
+  background: var(--color-fill);
+  color: var(--color-text);
 }
 .wide #gear,
 #gear:focus-visible {
@@ -85,10 +324,118 @@
   opacity: 1;
   width: 30px;
 }
+@media (prefers-contrast: more) {
+  #bar {
+    background: var(--color-surface-solid);
+    box-shadow: inset 0 0 0 1px var(--color-outline);
+  }
+  #prompt::placeholder,
+  .strip-status {
+    color: var(--color-text);
+  }
+}
 #carry {
   white-space: nowrap;
 }
+.tasktop,
+.taskbuttons,
+.tasklinks {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.tasktop {
+  border-top: 1px solid var(--color-line);
+  padding-top: 11px;
+  color: var(--color-ice);
+  font-size: var(--size-caption);
+  font-weight: 620;
+  justify-content: space-between;
+}
+.taskmode,
+.taskgoal,
+.taskchecks {
+  color: var(--color-text-3);
+  font-size: var(--size-caption);
+  font-weight: 450;
+}
+.taskgoal {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin-top: 8px;
+}
+.tasktext {
+  margin-top: 9px;
+  line-height: 1.42;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  max-height: 245px;
+  overflow: auto;
+  padding-right: 4px;
+  unicode-bidi: plaintext;
+}
+.tasktext:focus-visible,
+.tasklinks .btn:focus-visible,
+.taskbuttons .btn:focus-visible {
+  outline: 2px solid var(--color-ice);
+  outline-offset: 2px;
+}
+.tasktext:focus-visible {
+  border-radius: var(--radius-small);
+}
+.taskchecks {
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+.taskchecks summary {
+  cursor: pointer;
+}
+.taskbuttons {
+  margin-top: 11px;
+}
+.taskbuttons:has(.btn:nth-child(4)) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.taskbuttons:has(.btn:nth-child(4)) .btn {
+  height: 100%;
+  overflow-wrap: anywhere;
+}
+.tasklinks {
+  margin-top: 10px;
+  border-top: 1px solid var(--color-line);
+  padding-top: 6px;
+  justify-content: space-between;
+}
+.tasklinks .btn {
+  font-size: var(--size-caption);
+  background: transparent;
+  color: var(--color-text-2);
+  font-weight: 500;
+  padding: 0 5px;
+}
+.tasklinks .btn:hover {
+  background: var(--color-fill);
+}
+.taskbuttons .btn {
+  font-size: var(--size-caption);
+  padding: 5px 11px;
+  white-space: normal;
+  min-height: 30px;
+  height: auto;
+  max-width: 100%;
+}
 
+#sheet,
+#settings,
+.tasktext,
+.reply {
+  scrollbar-color: var(--color-outline) transparent;
+  scrollbar-width: thin;
+}
 #sheet,
 #settings {
   max-height: calc(var(--room) - var(--command-height));

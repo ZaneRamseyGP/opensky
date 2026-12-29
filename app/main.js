@@ -313,7 +313,14 @@ let config = {},
   barReady = false,
   startedAtLogin = false;
 let toBar = (...message) => bar.webContents.send(...message);
-const ui = (name, data) => bar && !bar.isDestroyed() && toBar("ui", name, data);
+// Local companion, main process only. It can observe its own command's
+// progress but cannot answer an approval or access a frame.
+let companion;
+const ui = (name, data) => {
+  if (bar && !bar.isDestroyed()) toBar("ui", name, data);
+  if (["status", "answering", "review", "end"].includes(name))
+    companion?.notify(name, data);
+};
 // What the menu says while something happens.
 let doingNow = "";
 const status = (text) => {
@@ -338,7 +345,11 @@ function end(kind, data) {
   }
   ui("end", {
     kind,
-    ...(kind === "notice" ? { notice: data } : { text: data }),
+    ...(kind === "notice"
+      ? { notice: data }
+      : kind === "thread"
+        ? data
+        : { text: data }),
   });
   // The practice in setup moves on when a request has worked.
   setup?.ended(kind);
@@ -378,6 +389,9 @@ function problem(message) {
     if (!answered || answered.why === "stop") return;
     return end("notice", unanswered(answered.why, answered.effect, tr));
   }
+  const task = desktopTask();
+  if (task && request?.text && !setup?.trial && original !== "Cancelled")
+    return end("thread", task.blocked(request.text, original));
   if (original === "Paused · You took control")
     return end("paused", tr("Paused. You took over."));
   if (original === needsFocus && multiple())
@@ -637,7 +651,10 @@ const guard = new Guard({
     return linux ? display.bounds : monitorPixels(display);
   },
   showLabel: mark,
-  read: () => media("frame"),
+  read: () =>
+    companion?.point && !companion.point.spent
+      ? companion.point.read()
+      : media("frame"),
   // Without an ID, nobody knows whether it's a terminal or a chat.
   front: () => {
     const app = frontApp();
@@ -647,10 +664,17 @@ const guard = new Guard({
     let pressed = 0,
       clicked = false,
       touched = false;
-    const spoken = await canHearAnswer(proposal.signal);
-    const globalKeys = driver.approvalKeys
-      ? await driver.approvalKeys(proposal.signal).catch(() => false)
-      : !driver.gnome;
+    const point = companion?.point;
+    const spoken = !point && (await canHearAnswer(proposal.signal));
+    if (point) {
+      await point.beforeReview(proposal.step);
+      proposal.signal.throwIfAborted();
+    }
+    const globalKeys =
+      !point &&
+      (driver.approvalKeys
+        ? await driver.approvalKeys(proposal.signal).catch(() => false)
+        : !driver.gnome);
     if (proposal.signal.aborted) return false;
     const front = mac ? keepFront({ read: frontApp, delay }) : null;
     let allowed;
@@ -702,6 +726,10 @@ const guard = new Guard({
     // The click on Allow belongs to the review. Subsequent input still pauses.
     if (allowed && driver.gnome && !proposal.signal.aborted)
       await driver.reviewed();
+    if (point) {
+      if (!allowed || !clicked || proposal.signal.aborted) return false;
+      point.allow(proposal.step);
+    }
     return allowed && { clicks: +clicked, strokes: pressed };
   },
   clicks: () => driver.clicks?.(),
@@ -715,12 +743,22 @@ const guard = new Guard({
   movement,
 });
 function reviewMode() {
-  return reviewLevel(config);
+  // Opensky Local's own path has a switch of its own, “ask every step”. A
+  // choice made for another AI must not turn that path off.
+  return driver.desk && provider() === "here" ? "all" : reviewLevel(config);
+}
+// What Settings shows, and what another AI starts from.
+function shownReview() {
+  const online = desktopTask()?.brain?.online;
+  if (!online) return reviewMode();
+  return online.asksEveryStep() ? "all" : "never";
 }
 // The answer to a question is always recognized on this computer. Without a
 // speech server here, people click or use the keys. It never goes to an AI.
 let answer, answered;
 async function canHearAnswer(signal) {
+  // A hands-free session can never answer its own approval prompt.
+  if (talk) muteTurn();
   if (!voice || !whisperLanguage(config.language)) return false;
   return Promise.race([
     ready("whisper", fetch, signal).then(
@@ -748,12 +786,38 @@ function listenForAnswer({ words, answer: reply, level }) {
     },
   };
 }
+// Hyprland has no native map in the guard. Opensky Local brings its own.
+const hereNumbers = () => (desktopTask() ? driver.numbered : undefined);
+// A button named in full is marked straight from the list, without an AI.
+async function pointHere(target) {
+  const { signal } = guard;
+  const at = await hereNumbers()
+    ?.find(target, signal)
+    .catch(() => null);
+  signal.throwIfAborted();
+  if (!at) return false;
+  mark({ action: "label", text: target.label, ...at });
+  return true;
+}
 const numbers = new Numbers({
-  guard,
+  guard: {
+    get signal() {
+      return guard.signal;
+    },
+    get access() {
+      return guard.access;
+    },
+    get scope() {
+      return guard.scope;
+    },
+    map: () => hereNumbers()?.map(guard.signal) ?? guard.map(),
+    select: (item) =>
+      hereNumbers()?.select(item, guard.signal) ?? guard.select(item),
+  },
   size: () => shared().bounds,
   show: (points) => mark({ action: "numbers", points }),
   hide: clearOverlay,
-  click: (step) => act([step]),
+  click: (step) => act([step], !!hereNumbers()),
   expire: () => {
     if (!busy && !voice) globalShortcut.unregister("Escape");
     if (!busy) end("note", tr("Numbers hidden."));
@@ -896,6 +960,12 @@ function change(name, value) {
     return settings();
   }
   const next = setOption(config, name, value);
+  const online = name === "reviewMode" && desktopTask()?.brain?.online;
+  if (online) {
+    online.setAskEveryStep(value === "all");
+    refreshSettings();
+    return settings();
+  }
   if (name === "autoListen" && value && config.voice === false)
     throw Error("Turn on Voice first.");
   write(next);
@@ -937,6 +1007,8 @@ function settings() {
     updatesItself: updates.installs(),
     updateProgress,
     provider: connection,
+    localTask: !!desktopTask(),
+    taskAuto: desktopTask()?.auto,
     configured: configured(),
     model: modelSettings(config, providerEnv)[connection] || chosen,
     models: modelSettings(config, providerEnv),
@@ -950,7 +1022,7 @@ function settings() {
     languages: languageCatalog(),
     preferences: config.preferences || "",
     slow: !!config.slow,
-    reviewMode: reviewMode(),
+    reviewMode: shownReview(),
     shareControls: namesShared(),
     // Only these desktops can name their buttons, and not every AI gets them.
     controlNames: !driver.hypr && !driver.gnome && sharesNames(connection),
@@ -1156,7 +1228,7 @@ handle("connect", async (choice) => {
         key: key.trim(),
         baseUrl: address ?? config.customBaseUrl,
         preferences: config.preferences || "",
-        reviewMode: reviewMode(),
+        reviewMode: shownReview(),
         shareControls: same ? config.shareControls : false,
       },
       safeStorage,
@@ -1432,13 +1504,64 @@ setupHandler("testAccess", async (event) => {
     checkingComputer = false;
   }
 });
-const layout = new BarBounds();
+let layout = new BarBounds();
+// The small launcher is the same window as the chat. Shrink its native
+// input surface too, otherwise a transparent strip would block the desktop.
+let launcher = null;
+const launcherEdge = 36;
+function placeLauncher() {
+  if (!launcher || !bar || bar.isDestroyed()) return;
+  const { bounds, workArea: a } = screen.getDisplayMatching(launcher);
+  launcher.x = Math.min(
+    a.x + a.width - launcherEdge,
+    Math.max(a.x, launcher.x),
+  );
+  launcher.y = Math.min(
+    a.y + a.height - launcherEdge,
+    Math.max(bounds.y + 40, a.y + 8, launcher.y),
+  );
+  bar.setBounds(launcher);
+}
+function collapseChat(first = false) {
+  const task = desktopTask();
+  if (!task || !barReady || bar.isDestroyed() || setup?.active) return;
+  if (!launcher) {
+    const old = first ? primary().bounds : bar.getBounds();
+    launcher = {
+      x: Math.round(old.x + (old.width - launcherEdge) / 2),
+      y: first ? old.y + 40 : old.y,
+      width: launcherEdge,
+      height: launcherEdge,
+    };
+    stop("", true);
+    task.interruptReview();
+    task.pending.clear();
+    task.brain.stop();
+    if (task.onCollapse) task.onCollapse();
+    else task.onPause?.();
+    ui("corner", true);
+  }
+  if (!bar.isVisible()) bar.showInactive();
+  if (bar.isFocused()) void driver.release().catch(() => {});
+  placeLauncher();
+  // A compositor can apply its initial placement after the first map.
+  if (first) setTimeout(placeLauncher, 180);
+}
+function expandChat() {
+  if (!launcher) return;
+  layout = new BarBounds();
+  const bounds = layout.fit(screen, launcher, compact);
+  launcher = null;
+  bar.setBounds(bounds);
+  ui("corner", false);
+}
 const trimBar = () => {
   if (!windows || !layout.last) return;
   const { scaleFactor } = screen.getDisplayMatching(bar.getBounds());
   trim(bar, layout.last, scaleFactor, driver.resize);
 };
 function position(size) {
+  if (launcher) return placeLauncher();
   const bounds = bar.getBounds();
   const next = layout.fit(screen, bounds, size);
   if (Object.keys(next).some((key) => next[key] !== bounds[key])) {
@@ -1506,6 +1629,10 @@ function choose(id) {
 // the way, or opening it for something else, doesn't.
 async function show({ listen = true } = {}) {
   if (!bar || bar.isDestroyed()) return;
+  if (launcher) {
+    listen = false;
+    expandChat();
+  }
   const opened =
     listen && !bar.isVisible() && !visibility?.parked && !setup?.active;
   const away = !bar.isVisible() && !visibility?.parked;
@@ -1544,6 +1671,7 @@ async function show({ listen = true } = {}) {
   bar.focus();
   guard.access.warm?.();
   ui("focus");
+  updateScrollButton();
   if (waylandOnly && previous?.error) problem(previous.error.message);
   tellNews();
   if (opened && !busy && !voice && !windowOnly.active) {
@@ -1723,6 +1851,8 @@ async function hyprlandReleased(version, signal) {
 // they typed in it, such as in Settings, it stays there. Their next letters must
 // not end up in another app, so the request pauses instead.
 function barFocused() {
+  if (talk?.scroll || scrollOpening) return stop("", true);
+  updateScrollButton();
   // Hyprland did this while the bar came back, and it's being undone.
   if (visibility?.handoff?.expected) return;
   barFocusVersion++;
@@ -1963,7 +2093,10 @@ async function followedStep(action, { hand, atApp }) {
   }
   return false;
 }
-function cancel({ keepWarm = true } = {}) {
+function cancel({ keepWarm = true, reason = "" } = {}) {
+  const pending = companion;
+  companion = null;
+  pending?.notify("cancel", typeof reason === "string" ? reason : "");
   clearThinkingBar();
   browser.cancel();
   // Words can interrupt before we know the whole command.
@@ -1975,7 +2108,161 @@ function cancel({ keepWarm = true } = {}) {
   ui("cancel");
   if (!numbers.active) clearOverlay();
 }
-function stop(message = "") {
+let micDeadline;
+// Only an explicit click in the expanded local bar can enter this mode.
+// The target app needs keyboard focus during a request. The microphone
+// indicator and Stop button must stay visible even without keyboard focus.
+let talk = null,
+  openingBarMic = null;
+const talkIdleMs = 12000;
+// Listening goes on until the person ends it. Only a voice scroll has a limit.
+const talkOver = () =>
+  !!talk?.scroll && performance.now() - talk.last >= talkIdleMs;
+require("./local-services").hearThanks?.(() => !!talk && !talk.scroll);
+let scrollOffer = null,
+  scrollProbe = null,
+  scrollOpening = null;
+function canOfferScroll() {
+  return !!(
+    driver.hypr &&
+    talkVisible() &&
+    bar.isFocused() &&
+    !talk &&
+    !voice &&
+    !busy &&
+    !setup?.trial &&
+    openingBarMic === null &&
+    desktopTask()?.scrollCandidate
+  );
+}
+function forgetScrollOffer() {
+  scrollOffer = null;
+  scrollProbe?.abort();
+  scrollProbe = null;
+  if (bar && !bar.isDestroyed()) ui("scrollPossible", false);
+}
+async function updateScrollButton() {
+  if (!canOfferScroll()) return;
+  scrollProbe?.abort();
+  const probe = (scrollProbe = new AbortController());
+  const target = await desktopTask()
+    .scrollCandidate(probe.signal)
+    .catch(() => null);
+  if (scrollProbe === probe && !probe.signal.aborted && canOfferScroll())
+    ui("scrollPossible", !!target);
+}
+async function previewScroll() {
+  if (!canOfferScroll()) return;
+  scrollOffer = null;
+  scrollProbe?.abort();
+  const probe = (scrollProbe = new AbortController());
+  const target = await desktopTask()
+    .scrollCandidate(probe.signal, true)
+    .catch(() => null);
+  if (scrollProbe !== probe || probe.signal.aborted || !canOfferScroll())
+    return;
+  if (!target) {
+    end("note", "Mic off. Cannot verify this Chrome page. Try Talk.");
+    return;
+  }
+  const token = require("node:crypto").randomUUID();
+  const title = target.title
+    .replace(/[\p{C}\u2028\u2029]+/gu, " ")
+    .slice(0, 160);
+  scrollOffer = { target, token, until: performance.now() + 16000 };
+  return { title, token };
+}
+function cancelScroll() {
+  scrollOpening?.abort();
+  scrollOpening = null;
+  const scroll = talk?.scroll;
+  if (scroll) {
+    talk.scroll = null;
+    scroll.close();
+  }
+}
+function leaveScroll(scroll, message) {
+  if (talk?.scroll !== scroll) return;
+  stop("", true);
+  end("note", message);
+}
+async function scrollTurn(text, signal) {
+  const current = talk,
+    scroll = current.scroll;
+  if (signal.aborted) return true;
+  const direction = desktopTask()?.scrollDirection?.(text);
+  if (!direction || !talkVisible() || !voice || bar.isFocused()) {
+    const stopped = /^(?:stop(?: listening)?|cancel|pause)[.!]?$/i.test(
+      text.trim(),
+    );
+    leaveScroll(
+      scroll,
+      stopped
+        ? "Voice scroll off. Mic off."
+        : "Mic off. Use Talk for other requests.",
+    );
+    return true;
+  }
+  current.moving = true;
+  current.interrupted = false;
+  const valid = () =>
+    talk === current &&
+    current.scroll === scroll &&
+    current.accepted &&
+    !current.interrupted &&
+    voice &&
+    talkVisible() &&
+    !bar.isFocused() &&
+    !live?.speech?.active &&
+    live?.speech?.loud === 0;
+  const ok = await scroll.move(direction, signal, valid);
+  current.moving = false;
+  if (talk === current && current.scroll === scroll) {
+    if (!ok) leaveScroll(scroll, "Mic off. Check the page.");
+    else if (!signal.aborted && current.accepted && !live?.speech?.active)
+      finish(direction === "up" ? "Scrolled up" : "Scrolled down");
+  }
+  return true;
+}
+function talkVisible() {
+  return !!(
+    desktopTask() &&
+    bar &&
+    !bar.isDestroyed() &&
+    bar.isVisible() &&
+    !bar.isMinimized() &&
+    !launcher &&
+    !setup?.active &&
+    desktopTask().canUseBarMic?.() !== false &&
+    !reviewing()
+  );
+}
+function hideTalk() {
+  // Out of the way for a picture. It comes back by itself.
+  if (talk && visibility?.parked) return;
+  if (talk || openingBarMic !== null) stop("", true);
+}
+function muteTurn() {
+  // This microphone cannot be reused as an ordinary command client.
+  // Dispose of the entire grant, worker and receiver on every mute path.
+  if (talk?.scroll || scrollOpening) return stop("", true);
+  clearTimeout(micDeadline);
+  if (!voice) return;
+  if (talk) {
+    talk = null;
+    live?.speech?.reset();
+  }
+  voice = false;
+  presence?.setToolTip("Opensky");
+  ui("micOff");
+}
+function stop(message = "", keepTask = false) {
+  // A scoped failure cannot offer the general voice client's Retry action.
+  const scoped = !!(talk?.scroll || scrollOpening);
+  scrollOffer = null;
+  cancelScroll();
+  clearTimeout(micDeadline);
+  talk = openingBarMic = null;
   const blocked = message && guard.blocked && guard.reason;
   windowOnly.clear();
   candidate = undefined;
@@ -1985,7 +2272,7 @@ function stop(message = "") {
   shortcuts.reset();
   clearTimeout(idleTimer);
   clearTimeout(escapeTimer);
-  cancel({ keepWarm: false });
+  cancel({ keepWarm: false, reason: message });
   sharing.end();
   pictures = [];
   left = { pictures };
@@ -2001,7 +2288,14 @@ function stop(message = "") {
   presence?.setToolTip("Opensky");
   globalShortcut.unregister("Escape");
   ui("reset");
-  if (blocked) {
+  if (driver.desk && !message && !keepTask) {
+    driver.desk.clear();
+    request = undefined;
+    ui("clearTask");
+  }
+  if (message && scoped)
+    end("note", "Mic off. Check the page before choosing Scroll again.");
+  else if (blocked) {
     request = null;
     end("notice", unsure(tr, blocked, false));
   } else if (message) problem(message);
@@ -2039,6 +2333,13 @@ function finish(message, kind = "done") {
       guard.lost && !here
         ? paused(tr("Paused · The target changed. Ask again."))
         : unsure(tr, guard.reason, !here);
+    if (desktopTask() && request?.text && !companion?.point) {
+      kind = "thread";
+      message = driver.desk.blocked(
+        request.text,
+        message.text || "I couldn't verify the result.",
+      );
+    }
   } else if (guard.unverifiedLaunch) {
     kind = "note";
     message = tr("Did that work?");
@@ -2068,6 +2369,7 @@ function finish(message, kind = "done") {
   busy = waiting = false;
   if (holding === "interrupted") holding = "clicked";
   end(kind, message);
+  companion = null;
   ui("busy", false);
   if (!voice) {
     if (!numbers.active) globalShortcut.unregister("Escape");
@@ -2227,18 +2529,41 @@ const requests = new Map();
 ipcMain.on("result", (event, id, value, error) => {
   if (fromBar(event)) requests.get(id)?.(value, error);
 });
-async function capture(signal) {
+async function capture(signal, preview = false, guided) {
   const output = await driver.monitor(signal);
   signal?.throwIfAborted();
-  const shot = await driver.screenshot(output.name, signal);
+  // A guided click requires a lossless original crop from the exact frame
+  // used to make the review. It cannot accept a resized preview alone.
+  let shot;
+  if (guided && driver.hypr) {
+    if (
+      !companion?.point ||
+      guided.name !== output.name ||
+      output.transform !== 0 ||
+      guided.pixelWidth !== output.pixelWidth ||
+      guided.pixelHeight !== output.pixelHeight
+    )
+      throw Error(
+        "Paused · The display changed. Review the selected area again.",
+      );
+    shot = await driver.screenshot(output.name, output, guided.rect);
+  } else if (
+    preview &&
+    driver.hypr &&
+    (!companion?.point || companion.point.spent)
+  ) {
+    shot = await driver.screenshot(output.name, output);
+  } else shot = await driver.screenshot(output.name, signal);
   signal?.throwIfAborted();
-  const img = driver.gnome
-    ? nativeImage.createFromBitmap(shot.image, {
-        width: shot.width,
-        height: shot.height,
-      })
-    : nativeImage.createFromBuffer(shot);
+  const img =
+    driver.gnome || (driver.hypr && Buffer.isBuffer(shot?.image))
+      ? nativeImage.createFromBitmap(shot.image, {
+          width: shot.width,
+          height: shot.height,
+        })
+      : nativeImage.createFromBuffer(shot);
   if (img.isEmpty()) throw Error("No screen image from the desktop.");
+  if (guided && shot?.region) return { preview: img, region: shot.region };
   return img;
 }
 // Every picture of the screen, without Opensky's own pointer in it.
@@ -2276,7 +2601,8 @@ async function still() {
 async function captureMedia(kind, arg) {
   if (driver.gnome && kind === "record") shared();
   if (kind === "record") return fromStream(kind, arg);
-  if (compositor) return part(await capture(), kind, arg);
+  if (compositor)
+    return part(await capture(undefined, kind === "frame"), kind, arg);
   if (stills) return part(await still(), kind, arg);
   try {
     return await fromStream(kind, arg);
@@ -2389,14 +2715,14 @@ function restPointer() {
   clearTimeout(pointerTimer);
   pointerTimer = setTimeout(clearOverlay, 900);
 }
-async function openProgram(name) {
+async function openProgram(name, signal) {
   if (folders.includes(name)) {
     const error = await shell.openPath(app.getPath(name));
     if (error) throw Error("Could not open the " + name + " folder.");
     return;
   }
   if (linux) {
-    await driver.launch(name);
+    await driver.launch(name, signal);
     return;
   }
   if (process.platform === "win32" && windowsApps.includes(name))
@@ -2480,6 +2806,8 @@ const steps = {
   "Looking…": "Looking at your screen",
   "Thinking…": "Thinking",
   "Thinking locally…": "Thinking",
+  "Asking Claude…": "Asking Claude",
+  "Asking ChatGPT…": "Asking ChatGPT",
   "Checking…": "Checking the result",
   "Connecting to ChatGPT…": "Connecting to ChatGPT",
 };
@@ -2516,6 +2844,10 @@ function countInput() {
   }, 10);
   counting.unref?.();
 }
+// Only trusted foreground actions with no following step can skip the
+// extra animation wait. A property on a model's step cannot opt in.
+const terminalClicks = new WeakSet();
+const reviewedSingles = new WeakSet();
 async function act(steps, localOnly = false, checkCapture) {
   validate(steps);
   if (!steps.every((s) => ["label", "line", "box", "wait"].includes(s.action)))
@@ -2603,11 +2935,23 @@ async function keyboardTarget(signal, check, expected) {
   let target;
   if (process.platform === "win32") target = await inFront(check, expected);
   else if (mac) target = await settledWindow(frontWindow, expected, delay);
+  else if (companion?.focused) target = await companion.focused();
   else if (driver.keyboardTarget) target = await driver.keyboardTarget(signal);
   else return null;
   signal.throwIfAborted();
   if (!target) throw Error("Paused · The target changed. Ask again.");
   return target;
+}
+// XWayland can focus a parked bar when review calls showInactive(). Keep
+// the keyboard with the app through both model and shortcut approvals.
+// The companion restores the bar's focusability when the job ends.
+function parkForCapture() {
+  if (!visibility.park()) return false;
+  if (companion && driver.hypr && !companion.temporaryBar) {
+    bar.setFocusable(false);
+    companion.temporaryBar = true;
+  }
+  return true;
 }
 // Choosing a screen or pausing ends the previous Windows reader. A picture
 // can't wait for a cold reader, but an input must get a fresh answer. Pausing
@@ -2652,6 +2996,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
   checkCapture?.();
   if (windowOnly.active) scopedBatch(steps);
   if (typedDuringVoice()) guard.concurrent = true;
+  const guidedPoint = companion?.point;
   disarm();
   if (!localOnly) shortcuts.reset();
   const token = epoch;
@@ -2876,10 +3221,35 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
     const p =
       s.x != null && (a === "move" || pointerInput) && gridPoint(bounds, s);
     const shown = ownPointer && p ? showPointer(s, p, bounds) : null;
+    // Hyprland has no field accessibility rectangle. Guard compares the
+    // full screen before and after approval, so keep our animated bar out
+    // of both samples. Visibility.review still reveals it for the question.
+    if (companion && driver.hypr && target && !localOnly && needsReview(s)) {
+      if (parkForCapture()) {
+        const settle =
+          !config.slow && companion.focused?.singleClick?.captureReady;
+        if (settle) {
+          await settle();
+          if (bar.isDestroyed() || bar.isVisible() || bar.isFocused())
+            throw Error("Paused · Couldn’t verify the active window.");
+        } else await delay(300);
+      }
+      await check();
+    }
+    const clickWindow =
+      driver.hypr &&
+      !localOnly &&
+      !background &&
+      (guidedPoint || terminalClicks.has(steps)) &&
+      steps.length === 1 &&
+      a === "click"
+        ? companion?.focused?.singleClick
+        : null;
     const before = localOnly
       ? {}
       : await guard.before(s, check, {
-          requireReview: !!resolveStep,
+          requireReview: !!resolveStep || !!companion,
+          afterPointerApproval: !config.slow && clickWindow?.settle,
           background,
           putBack,
         });
@@ -2922,6 +3292,22 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       };
     };
     const clicking = async (place) => {
+      if (guidedPoint) {
+        await guidedPoint.consume(s, place, cursor);
+        signal.throwIfAborted();
+        if (token !== epoch || bar.isFocused()) throw Error("Cancelled");
+      }
+      // An OCR point can be covered by an overlay without changing focus.
+      // Use the same final identity and layer check as a visual click.
+      if (guidedPoint && driver.hypr && !clickWindow)
+        throw Error("Paused · Couldn’t verify the foreground window.");
+      if (clickWindow) {
+        // Check the actual point after moving the cursor. Keep this tied to
+        // the original handoff, even if a replacement window looks identical.
+        await clickWindow.verify(place);
+        await check();
+        signal.throwIfAborted();
+      }
       if (before.confirm) await before.confirm(place);
       signal.throwIfAborted();
       checkCapture?.();
@@ -2929,6 +3315,15 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       // Windows tells that a button went down, not how often.
       starts({ clicks: mac ? double : 1 });
       await driver.click(place, a === "right_click" ? "right" : "left", double);
+      if (
+        token === epoch &&
+        a === "click" &&
+        !localOnly &&
+        typeof companion?.focused === "function" &&
+        !guidedPoint &&
+        steps.length === 1
+      )
+        companion.sentClick = true;
       hand.at = performance.now();
       // Look once, so the next press counts by itself.
       driver.clicks?.();
@@ -2942,7 +3337,19 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       const feedback = await guard.after(s, steps[index + 1], {
         arrived,
         handed: !!before.pressed,
-        settle: true,
+        // Keep the post-input read and unchanged-screen retry. Waiting
+        // for the next model view is only useful when a step can follow.
+        settle: !(
+          !config.slow &&
+          steps.length === 1 &&
+          ((terminalClicks.has(steps) &&
+            a === "click" &&
+            companion?.sentClick === true) ||
+            (reviewedSingles.has(steps) &&
+              typeof companion?.focused === "function" &&
+              ((a === "click" && guidedPoint?.spent === true) ||
+                (a === "type" && !guidedPoint))))
+        ),
         hand,
         target: before.target,
         // Another window can get the keyboard while the page still moves. So it
@@ -3008,7 +3415,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
         returned = null;
         continue;
       }
-      const expected = await openProgram(s.text);
+      const expected = await openProgram(s.text, signal);
       returned = null;
       if (expected) {
         atApp = () => programInFront(expected);
@@ -3296,7 +3703,7 @@ function connect() {
   // Only when a request is on its way. While somebody is still talking, the
   // bar stays, with Stop in reach.
   function prepare() {
-    if (!reviewing() && visibility.park()) {
+    if (!reviewing() && parkForCapture()) {
       presence?.setToolTip(voice ? listeningTip() : tr("Opensky · Working"));
       // A button's name shows below it, in a window of its own. Hyprland fades
       // that out for 0.15 seconds after the bar is gone.
@@ -3350,7 +3757,31 @@ function connect() {
     }, 600);
   }
   const client = new Client(key, {
-    prepare,
+    ...(desktopTask()
+      ? {
+          localVersion: true,
+          voiceGate: driver.desk.voiceGate?.(
+            (text) =>
+              !!talk &&
+              !talk.scroll &&
+              !setup?.trial &&
+              !reviewing() &&
+              desktopTask() === driver.desk &&
+              !isWorkflow(text),
+          ),
+          parting: (text) =>
+            !!talk && !talk.scroll && !!desktopTask()?.farewell?.(text),
+          parted: () => muteTurn(),
+          muteTurn: () => {
+            if (!talk) muteTurn();
+          },
+        }
+      : {}),
+    // Local transcription alone does not need the bar to leave the screen.
+    // Defer parking (and microphone release) until frame() needs a capture.
+    prepare: () => {
+      if (!talk) prepare();
+    },
     tr: trace,
     provider: mode,
     model: modelSettings(config, providerEnv)[mode],
@@ -3384,6 +3815,62 @@ function connect() {
     cancel,
     working: () => busy,
     shortcuts,
+    desktopTurn: async (text, signal) => {
+      if (talk && !signal.aborted) {
+        // A late final decode must not outlive the visible listening turn,
+        // even if its promise wins a race with the idle timer.
+        if (talkOver()) {
+          stop("", true);
+          return true;
+        }
+        talk.accepted = true;
+      }
+      if (talk?.scroll) return scrollTurn(text, signal);
+      if (talk && !signal.aborted && desktopTask()?.farewell?.(text)) {
+        stop("", true);
+        end("note", "Microphone off.");
+        return true;
+      }
+      // It was working: "stop" is about the work, and the talk goes on.
+      if (
+        talk &&
+        !signal.aborted &&
+        live?.speech?.cut &&
+        /^(?:stop(?: now| all| everything| it| that)?|never ?mind|cancel(?: that| it)?)[.!?]*$/i.test(
+          text.trim(),
+        )
+      ) {
+        desktopTask()?.interruptReview?.();
+        finish("Stopped", "note");
+        return true;
+      }
+      if (
+        talk &&
+        !signal.aborted &&
+        /^(?:stop(?: now| all| everything| listening)?|never ?mind|cancel(?: that)?)[.!?]*$/i.test(
+          text.trim(),
+        )
+      ) {
+        stop();
+        end("note", "Stopped. Microphone off.");
+        return true;
+      }
+      const task = desktopTask();
+      if (
+        !task ||
+        setup?.trial ||
+        isWorkflow(text) ||
+        reviewing() ||
+        signal.aborted
+      )
+        return false;
+      const step = shortcuts.peek(text, config.language);
+      const route = task.route(text, { step, voice: true });
+      if (!route) return false;
+      rememberRequest(text);
+      await desktopTurn(task, route, text, signal, true);
+      return true;
+    },
     // Only current, final local transcripts reach this hook. Consume Stop
     // before remembering a request, running a workflow or taking a picture.
     workflow: (text) => {
@@ -3451,6 +3938,18 @@ function connect() {
       if (token !== epoch) throw Error("Cancelled");
       return act(steps);
     },
+    terminalReview: () =>
+      !!desktopTask() && typeof companion?.focused === "function",
+    actOnce: (steps) => {
+      terminalClicks.add(steps);
+      return act(steps, false);
+    },
+    clickSent: () =>
+      !!desktopTask() &&
+      companion?.sentClick === true &&
+      !guard.unverified &&
+      !guard.unverifiedClick &&
+      !guard.lost,
     done: (message) => {
       waiting = false;
       if (message.startsWith("Paused · ")) return stop(message);
@@ -3473,8 +3972,26 @@ function connect() {
         .then(() => token === epoch && end());
     },
     // A door or a cough isn't a request that went wrong.
-    missed: (brief) =>
-      finish(brief ? "" : tr("Didn’t catch that. Try again?"), "missed"),
+    missed: (brief) => {
+      if (talk?.scroll)
+        return leaveScroll(
+          talk.scroll,
+          "Didn’t catch that. Scroll and mic off.",
+        );
+      const prompt = live?.speech?.takeReadingPrompt?.(live?.round?.signal);
+      if (prompt && talk) {
+        if (!voice || !talkVisible() || talkOver()) return stop("", true);
+        const task = desktopTask();
+        if (!task?.holdVoice) return stop("", true);
+        task.holdVoice({ repeatReading: true });
+        request = undefined;
+        shortcuts.reset();
+        numbers.clear();
+        ui("clearTask");
+        return finish(prompt, "reply");
+      }
+      return finish(brief ? "" : tr("Didn’t catch that. Try again?"), "missed");
+    },
     preview: () => visibility?.restore(),
     // Local models already request Stop immediately.
     showStop: () => {
@@ -3496,6 +4013,10 @@ function connect() {
       if (request && hearsDirectly() && (text === "Listening…" || !busy))
         request = undefined;
       if (text === "Listening…") {
+        if (talk) {
+          talk.accepted = false;
+          desktopTask()?.interruptReview?.();
+        }
         // New speech interrupts the previous task before it can finish and
         // return the bar. Restore it without taking the keyboard back.
         handBack();
@@ -3591,6 +4112,12 @@ ipcMain.on("resize", (event, width, height) => {
 ipcMain.on("stop", (event, reason) => {
   if (setup?.trial)
     return setup.failedTrial(microphoneOff() ? "microphone" : "");
+  if (
+    event.sender === bar?.webContents &&
+    driver.desk &&
+    reason === "type-instead"
+  )
+    return stop("", true);
   if (event.sender === bar?.webContents && reason === "microphone")
     return stop("Voice stopped. Check your microphone and try again.");
   stop();
@@ -3598,43 +4125,133 @@ ipcMain.on("stop", (event, reason) => {
 ipcMain.on("quit", (event) => {
   if (event.sender === bar?.webContents) app.quit();
 });
-ipcMain.on("hide", () => {
+ipcMain.on("launcher", (event, mode, x, y) => {
+  if (
+    !bar ||
+    bar.isDestroyed() ||
+    event.sender !== bar.webContents ||
+    event.senderFrame !== bar.webContents.mainFrame
+  )
+    return;
+  if (mode === "collapse") return collapseChat();
+  if (mode === "talk-hidden") return hideTalk();
+  if (!launcher) return;
+  if (mode === "expand") return void show({ listen: false });
+  if (
+    mode === "move" &&
+    [x, y].every((n) => Number.isSafeInteger(n) && Math.abs(n) < 100000)
+  ) {
+    launcher.x = x;
+    launcher.y = y;
+    placeLauncher();
+  }
+});
+ipcMain.on("hide", (event) => {
+  if (!bar || bar.isDestroyed() || event.sender !== bar.webContents) return;
   stop();
   if (!bar.isDestroyed()) hideBar();
 });
-ipcMain.on("audio", (_, bytes) => {
+ipcMain.on("audio", (event, bytes) => {
+  if (event.sender !== bar?.webContents) return;
   if (setup?.trial) return setup.audio(bytes);
   if (!voice) return;
+  if (talk && !talkVisible()) return hideTalk();
   // While a question is open, nothing said reaches the AI.
   if (reviewing()) answer?.audio(bytes);
-  else live?.audio(bytes);
+  else {
+    live?.audio(bytes);
+    if (
+      talk?.scroll &&
+      talk.moving &&
+      (live?.speech?.active || live?.speech?.loud > 0)
+    )
+      talk.interrupted = true;
+    // Ignore stream traffic, silence, partial results and task progress.
+    // Only activity accepted by the foreground speech gate renews the timer.
+    if (talk && live?.speech?.active && live.speech.quiet === 0)
+      talk.last = performance.now();
+  }
 });
-ipcMain.handle("voice", async (event, automatic = false, trialId) => {
-  if (event.sender !== bar?.webContents) return;
-  // A delayed trial request must never open a regular voice session.
-  if (trialId !== undefined && (!setup?.trial || trialId !== setup.trialId))
-    return;
-  // Trying the voice in setup uses the same microphone, and nothing else.
-  if (setup?.trial) {
-    if (mac) {
-      const { trial } = setup;
-      const allowed = await requestMicrophone(systemPreferences, null).then(
-        () => true,
-        () => false,
-      );
-      if (setup.trial !== trial) return;
-      if (!allowed) return setup.failedTrial("microphone");
+ipcMain.handle(
+  "voice",
+  async (event, automatic = false, trialId, continuous = false, scope) => {
+    if (event.sender !== bar?.webContents) return;
+    if (talk || openingBarMic !== null) return;
+    let grant;
+    if (scope !== undefined) {
+      if (
+        event.senderFrame !== bar.webContents.mainFrame ||
+        !canOfferScroll() ||
+        automatic !== false ||
+        trialId !== undefined ||
+        continuous !== true
+      )
+        return;
+      if (scope === "scroll-preview") return previewScroll();
+      if (
+        !scrollOffer ||
+        scope !== scrollOffer.token ||
+        performance.now() >= scrollOffer.until
+      )
+        return;
+      grant = scrollOffer;
     }
-    return { capture: false, rate: 16000 };
-  }
-  const requested = epoch;
-  try {
-    return await startListening(requested, automatic === true);
-  } catch (error) {
-    if (requested === epoch) stop(error.message);
-  }
-});
-async function startListening(requested, automatic) {
+    scrollOffer = null;
+    if (
+      continuous !== false &&
+      (continuous !== true ||
+        automatic !== false ||
+        trialId !== undefined ||
+        event.senderFrame !== bar.webContents.mainFrame ||
+        !talkVisible() ||
+        !bar.isFocused() ||
+        busy ||
+        voice ||
+        setup?.trial)
+    )
+      return;
+    // A delayed trial request must never open a regular voice session.
+    if (trialId !== undefined && (!setup?.trial || trialId !== setup.trialId))
+      return;
+    // Trying the voice in setup uses the same microphone, and nothing else.
+    if (setup?.trial) {
+      if (mac) {
+        const { trial } = setup;
+        const allowed = await requestMicrophone(systemPreferences, null).then(
+          () => true,
+          () => false,
+        );
+        if (setup.trial !== trial) return;
+        if (!allowed) return setup.failedTrial("microphone");
+      }
+      return { capture: false, rate: 16000 };
+    }
+    const requested = epoch;
+    if (desktopTask()?.canUseBarMic?.() === false) return;
+    if (desktopTask()) openingBarMic = requested;
+    try {
+      return await startListening(
+        requested,
+        automatic === true,
+        continuous,
+        grant,
+      );
+    } catch (error) {
+      if (requested !== epoch) return;
+      if (grant) {
+        stop("", true);
+        end(
+          "note",
+          "Mic off. Couldn’t start voice scroll. Choose Scroll again.",
+        );
+      } else stop(error.message);
+    } finally {
+      if (openingBarMic === requested) openingBarMic = null;
+    }
+  },
+);
+async function startListening(requested, automatic, continuous, grant) {
+  if (automatic && desktopTask()) return;
   if (windowOnly.active) {
     if (!automatic)
       end("note", tr("Type your request while One window only is on."));
@@ -3679,10 +4296,17 @@ async function startListening(requested, automatic) {
         ? tr("Connecting to {service}", { service: serviceName(provider()) })
         : tr("Starting voice…"),
     );
+    // A slow server must never activate an old Talk after blur and
+    // refocus. Retire this guard before intentionally yielding the keyboard.
+    const cancelPending = () => {
+      if (openingBarMic === requested && requested === epoch) stop("", true);
+    };
+    if (continuous) bar.once("blur", cancelPending);
     try {
       await client.voiceReady();
     } catch (error) {
       if (requested !== epoch) return;
+      if (grant) throw error;
       // The voice handler reports other failures only while this request is
       // current. Stopping here would make the failure look like a cancellation.
       if (!(error instanceof WhisperUnavailable)) throw error;
@@ -3694,11 +4318,30 @@ async function startListening(requested, automatic) {
         right: { label: tr("Try again"), act: "listen" },
       });
       return;
+    } finally {
+      if (continuous) bar.off("blur", cancelPending);
     }
     // A newer request may be running by now.
-    if (requested !== epoch) return;
+    if (requested !== epoch || live !== client) return;
     busy = false;
   }
+  if (requested !== epoch) return;
+  // Readiness may have taken several seconds. Never open the microphone
+  // after the user has switched away while waiting.
+  if (desktopTask()?.canUseBarMic?.() === false) return stop("", true);
+  if (
+    continuous &&
+    (!talkVisible() || !bar.isFocused() || !client.speech?.gate)
+  )
+    return stop("", true);
+  if (
+    grant &&
+    (performance.now() >= grant.until ||
+      !client.speech.fast ||
+      client.rate !== 16000 ||
+      !driver.hypr)
+  )
+    return stop("", true);
   const target = origin();
   holding = automatic && !linux && !hearsDirectly() && bar.isFocused();
   const version = barFocusVersion;
@@ -3717,14 +4360,128 @@ async function startListening(requested, automatic) {
     stop("Paused · Click the window you want to use, then try again.");
     return;
   }
+  if (
+    desktopTask()?.canUseBarMic?.() === false ||
+    (continuous && !talkVisible())
+  )
+    return stop("", true);
+  let scroll;
+  if (grant) {
+    const task = desktopTask();
+    const opening = (scrollOpening = new AbortController());
+    const present = () =>
+      live === client &&
+      !client.closed &&
+      desktopTask() === task &&
+      talkVisible() &&
+      !bar.isFocused() &&
+      (scroll
+        ? talk?.scroll === scroll && voice
+        : opening === scrollOpening && requested === epoch);
+    // The compositor can have returned focus to Chrome one event before
+    // Electron reports the blur. Wait only for that transition. Never
+    // redirect focus, change the intended window or extend the offer.
+    const yieldBy = Math.min(performance.now() + 140, grant.until);
+    while (
+      performance.now() < yieldBy &&
+      !opening.signal.aborted &&
+      requested === epoch &&
+      live === client &&
+      talkVisible() &&
+      bar.isFocused()
+    )
+      await delay(6);
+    if (performance.now() < grant.until && present())
+      scroll = await task.startScroll(grant.target, opening.signal, present);
+    if (opening !== scrollOpening || requested !== epoch || live !== client) {
+      scroll?.close();
+      return;
+    }
+    scrollOpening = null;
+    if (!scroll || scroll.signal.aborted || !talkVisible() || bar.isFocused()) {
+      scroll?.close();
+      stop("", true);
+      end("note", "Mic off. Select the page outside a field.");
+      return;
+    }
+  }
   voice = true;
+  if (desktopTask()) {
+    driver.desk.onBarMic?.();
+    clearTimeout(micDeadline);
+    if (continuous) talk = { last: performance.now(), accepted: false, scroll };
+    if (scroll) {
+      client.speech.gate.scrollOnly = () => true;
+      client.speech.gate.prepareScroll = (text, signal) => {
+        if (talk?.scroll !== scroll || signal.aborted || !talkVisible()) return;
+        const dir = desktopTask()?.scrollDirection?.(text);
+        if (dir) {
+          ui("partial", dir === "up" ? "Scroll up?" : "Scroll down?");
+          void scroll.prepare(dir, signal);
+        }
+      };
+      client.speech.reset();
+      scroll.signal.addEventListener(
+        "abort",
+        () =>
+          leaveScroll(
+            scroll,
+            talk?.moving
+              ? "Mic off. Check the page."
+              : "Voice scroll ended. Mic off.",
+          ),
+        { once: true },
+      );
+    }
+    const expire = () => {
+      if (!voice || live !== client) return;
+      if (talk) {
+        if (!talk.scroll) return;
+        const left = talkIdleMs - (performance.now() - talk.last);
+        if (left > 0) micDeadline = setTimeout(expire, left);
+        // Keep an already accepted task running, but cancel an outstanding
+        // transcription. Speech.end() has handed that round to LocalVision.
+        else if (busy && talk.accepted) muteTurn();
+        else stop("", true);
+        return;
+      }
+      if (client.speech?.active) micDeadline = setTimeout(expire, 1000);
+      else stop("Microphone off after 12 seconds of silence.", true);
+    };
+    micDeadline = setTimeout(expire, talkIdleMs);
+  }
   ui("busy", false);
   presence?.setToolTip(listeningTip());
   watchEscape();
-  return { capture: !compositor, rate: client.rate || 24000 };
+  return {
+    capture: !compositor,
+    rate: client.rate || 24000,
+    continuous,
+    ...(scroll ? { scrollOnly: true } : {}),
+  };
 }
 // Prepare the local CLI during typing. No microphone, frames or prompt are sent.
-ipcMain.on("warm", () => {
+ipcMain.on("warm", (event, mode) => {
+  if (mode === "decision" || mode === "navigation" || mode === "discard") {
+    if (
+      !bar ||
+      bar.isDestroyed() ||
+      event.sender !== bar.webContents ||
+      event.senderFrame !== bar.webContents.mainFrame ||
+      !bar.isFocused() ||
+      !bar.isVisible() ||
+      launcher ||
+      setup?.active ||
+      busy ||
+      voice ||
+      reviewing()
+    )
+      return;
+    desktopTask()?.brain.models?.prepareDecision?.(
+      mode === "navigation" ? mode : mode === "decision",
+    );
+    return;
+  }
   if (lesson || waylandOnly) return;
   // Stop ended the reader that tells where keys go. Starting it reads nothing.
   guard.access.warm?.();
@@ -3865,6 +4622,8 @@ async function runBrowser(command) {
         signal,
         check,
         approve: async (control) => {
+          // The command names one control in full, and they watch and can stop.
+          if (desktopTask() && shownReview() === "never") return check();
           const globalKeys = driver.approvalKeys
             ? await driver.approvalKeys(signal).catch(() => false)
             : !driver.gnome;
@@ -4044,6 +4803,10 @@ ipcMain.on("command", (event, input, editor) => {
   if (!fromBar(event) || typeof input !== "string") return;
   if (!input.trim()) return;
   if (waylandOnly) return waylandCommand(event, input);
+  if (driver.desk && reviewing()) return;
+  // A typed turn takes priority over a pending Live microphone decode.
+  if (bar && event.senderFrame === bar.webContents.mainFrame)
+    desktopTask()?.onBarMic?.();
   const handled = manageLearning(input, editor);
   if (handled) return handled;
   const task = desktopCommand(input);
@@ -4057,13 +4820,40 @@ ipcMain.on("command", (event, input, editor) => {
     return runBrowser(command);
   }
   rememberRequest(input);
-  return run(input, request.number);
+  return run(input, undefined, undefined, request.number);
 });
 // Buttons in the bar only name a step. They never carry a request or approve.
 let confirmUpdate;
 let updateSequence = 0;
 ipcMain.on("next", (event, act, updateRequest) => {
   if (event.sender !== bar?.webContents || typeof act !== "string") return;
+  if (act === "dismissSuggestion") {
+    if (event.senderFrame === bar.webContents.mainFrame && !busy)
+      desktopTask()?.dismissChoice?.(updateRequest);
+    return;
+  }
+  if (act === "task") {
+    const task = desktopTask();
+    if (
+      !task ||
+      busy ||
+      reviewing() ||
+      !bar.isFocused() ||
+      event.senderFrame !== bar.webContents.mainFrame ||
+      setup?.active
+    )
+      return;
+    const route = task.consume(updateRequest);
+    if (!route)
+      return end(
+        "thread",
+        task.say("That choice expired. Tell me what to try again.", {
+          remember: false,
+          paused: true,
+        }),
+      );
+    return run("", undefined, route);
+  }
   if (act === "update" || act === "dismiss") {
     if (updateRequest !== updateSequence) return;
     const answer = confirmUpdate;
@@ -4128,10 +4918,308 @@ ipcMain.on("next", (event, act, updateRequest) => {
       ? text
       : "Carry on with this request. Part of it may already be done, so look at the screen first: " +
           text,
+    undefined,
+    undefined,
     number,
   );
 });
-async function run(input, command) {
+// Only the trusted main-process wrapper calls this restricted entry point.
+// The ordinary bar keeps its own shortcuts, settings and cancellation policy.
+let steeringRead;
+let visualPaused = false;
+function interruptRead() {
+  if (
+    busy &&
+    steeringRead &&
+    steeringRead === guard.signal &&
+    !steeringRead.aborted &&
+    !reviewing() &&
+    !voice &&
+    !setup?.active
+  )
+    stop("", true);
+}
+function companionReady() {
+  return (
+    linux &&
+    !waylandOnly &&
+    barReady &&
+    !bar.isDestroyed() &&
+    !busy &&
+    !voice &&
+    !reviewing() &&
+    !setup?.active &&
+    provider() === "here" &&
+    reviewMode() === "all"
+  );
+}
+if (
+  typeof module === "object" &&
+  module?.exports &&
+  typeof exports === "object" &&
+  module.exports === exports
+) {
+  module.exports.companion = {
+    ready: companionReady,
+    collapseChat,
+    muteBar() {
+      if (talk) ui("clearTask");
+      if ((desktopTask() && voice) || openingBarMic !== null) stop("", true);
+    },
+    interruptRead,
+    // Mode controls also work during a visual session, without turning
+    // the command into a video prompt or replacing the current goal.
+    routing(input, spoken = false) {
+      const task = desktopTask();
+      const route = task?.policy?.(input, spoken);
+      if (!route) return;
+      if (route.type === "message") return route.text;
+      if (route.inspect && task.policyDirty)
+        return "Local only for now. I couldn’t save this setting. Type “local only” to retry before restarting.";
+      if (route.auto !== task.auto || task.policyDirty) {
+        if (spoken && route.auto)
+          return "Still local only. Type “hybrid mode” to allow automatic use.";
+        if (!route.auto) interruptRead();
+        if (task.setAuto) {
+          if (!task.setAuto(route.auto))
+            return "Local only for now. I couldn’t save this setting. Type “local only” to retry before restarting.";
+        } else {
+          task.auto = route.auto;
+          task.onPolicy?.();
+        }
+        refreshSettings();
+      }
+      return task.auto;
+    },
+    setVisualPaused(value) {
+      visualPaused = value === true;
+    },
+    pauseTask() {
+      if (!desktopTask() || setup?.active || !barReady || bar.isDestroyed())
+        return false;
+      if (reviewing()) stop("", true);
+      void run("pause", undefined, { type: "pause" });
+      return true;
+    },
+    // Ordinary discussion accepts checks and proposals. Only the separate
+    // main-process command confirmation can call the launch-only path.
+    async discuss(
+      input,
+      spoken,
+      signal,
+      notify,
+      reviewedLaunch = false,
+      choice,
+    ) {
+      const task = desktopTask();
+      if (!task || typeof input !== "string" || input.length > 2048)
+        return false;
+      if (choice && (spoken || reviewedLaunch || input || !companionReady()))
+        return false;
+      const route = choice
+        ? task.consume(choice, "operator")
+        : task.route(input, {
+            live: true,
+            voice: spoken,
+            speech: spoken && !reviewedLaunch,
+          });
+      if (reviewedLaunch) {
+        // These handlers never send keys or clicks to the previous window.
+        if (!["app", "lookup", "sequence"].includes(route?.type)) return false;
+        if (
+          route.type === "sequence" &&
+          !route.items.every((item) =>
+            ["app", "lookup", "check", "proposal"].includes(item.route?.type),
+          )
+        )
+          return false;
+        if (bar.isFocused()) return false;
+      } else if (
+        ![
+          "help",
+          "operator",
+          "localTools",
+          "document",
+          "documentReview",
+          "diagnose",
+          "cancel",
+          "message",
+          "policy",
+          "memory",
+          "remember",
+          "forget",
+          "appinfo",
+          "appcheck",
+          "check",
+          "skills",
+          "apps",
+          "history",
+          "reason",
+          "widget",
+          "asknext",
+          "clarify",
+          "reviewAgain",
+          "undo",
+          "proposal",
+          "relative",
+          "compose",
+          "touch",
+          "gpu",
+          "lookup",
+          "commandhelp",
+          "see",
+          "workspace",
+          "app",
+          "plain",
+          "sequence",
+          "fileJob",
+          "scheme",
+        ].includes(route?.type)
+      )
+        return false;
+      signal.throwIfAborted();
+      if (!reviewedLaunch) interruptRead();
+      if (!companionReady()) return false;
+      const job = { notify, spoken };
+      const abort = () => {
+        if (companion === job) stop("", true);
+      };
+      signal.throwIfAborted();
+      signal.addEventListener("abort", abort, { once: true });
+      try {
+        rememberRequest(input);
+        if (!bar.isVisible()) bar.showInactive();
+        await run(input, job, route);
+        return true;
+      } finally {
+        signal.removeEventListener("abort", abort);
+        if (companion === job) stop("", true);
+      }
+    },
+    stopAll() {
+      if (setup?.trial) return setup.failedTrial();
+      stop();
+    },
+    async submit(input, signal, notify, focused, point) {
+      signal.throwIfAborted();
+      if (!companionReady() || bar.isFocused())
+        throw Error(
+          "Opensky needs an idle local bar with all reviews enabled.",
+        );
+      const job = { notify, focused, point };
+      const abort = () => {
+        if (companion === job) stop();
+      };
+      signal.addEventListener("abort", abort, { once: true });
+      try {
+        if (!bar.isVisible()) bar.showInactive();
+        // A guided click cannot be replayed as a free-form model command.
+        if (point) request = undefined;
+        else rememberRequest(input);
+        await run(input, job);
+      } finally {
+        if (job.temporaryBar && !bar.isDestroyed()) bar.setFocusable(true);
+        signal.removeEventListener("abort", abort);
+        if (companion === job) stop();
+      }
+    },
+  };
+}
+// Only the dedicated Hyprland wrapper installs this local task controller.
+// Reviewed screen actions continue through the normal input guard below.
+function desktopTask() {
+  return driver.desk &&
+    !waylandOnly &&
+    provider() === "here" &&
+    reviewMode() === "all"
+    ? driver.desk
+    : null;
+}
+async function desktopTurn(task, route, input, signal, spoken = false) {
+  disarm();
+  if (
+    [
+      "reason",
+      "gpu",
+      "check",
+      "commandhelp",
+      "relative",
+      "appcheck",
+      "operator",
+      "document",
+      "diagnose",
+    ].includes(route.type)
+  )
+    steeringRead = signal;
+  const valid = () => !signal.aborted && desktopTask() === task;
+  const report = (text) => {
+    if (!valid()) return;
+    doingNow = text;
+    ui("steering", text);
+    companion?.notify("status", text);
+  };
+  try {
+    // Never resolve a visual continuation against an older app or a pending
+    // setting. Only the panel can request a new, user-selected capture.
+    const resumeView =
+      visualPaused &&
+      (route.type === "continue" ||
+        /^(?:resume|continue|carry on|keep going)(?: watching)?[.!?]*$/i.test(
+          input.trim(),
+        ));
+    let result;
+    if (!resumeView) {
+      result = await task.handle(route, {
+        input,
+        signal,
+        status: report,
+        voice: spoken,
+      });
+    }
+    if (!valid()) return;
+    if (resumeView || (route.type === "pause" && visualPaused)) {
+      result = task.say(
+        "Screen paused. Select Resume in Live to choose a new area with the microphone off.",
+        {
+          remember: false,
+          paused: true,
+          goal: "",
+        },
+      );
+    }
+    if (route.type === "policy") refreshSettings();
+    if (result.kind === "stop") {
+      stop();
+      return end("note", "Task ended.");
+    }
+    if (
+      (route.type === "cloud" || (route.type === "pause" && !talk)) &&
+      voice
+    ) {
+      stop("", true);
+      return end(result.kind, result.kind === "thread" ? result : result.text);
+    }
+    if (result.kind === "draft") {
+      finish("Check the draft and press Enter to submit it.", "reply");
+      ui("draft", result.text);
+      return;
+    }
+    finish(result.kind === "thread" ? result : result.text, result.kind);
+  } catch {
+    if (valid())
+      finish(
+        task.blocked(
+          input || task.goal,
+          "I couldn't complete the local check.",
+        ),
+        "thread",
+      );
+  } finally {
+    if (steeringRead === signal) steeringRead = null;
+  }
+}
+async function run(input, job, selection, command) {
+  if (talk || openingBarMic !== null) stop("", true);
   if (desktopCommand(input))
     return end("note", tr("Type computer commands in the bar."));
   if (windowOnly.active && !windowOnly.pin) {
@@ -4141,13 +5229,36 @@ async function run(input, command) {
   if (browserCommand(input))
     return end("note", tr("Type browser commands in the bar."));
   acted = false;
+  // A saved choice and a guided point never name a number on the screen.
+  if (job?.point || selection) command = undefined;
+  else if (job) command = numberCommand(input, numbers.active, config.language);
   if (command === undefined) numbers.clear();
-  const step =
-    command === undefined
+  const step = selection
+    ? undefined
+    : command === undefined
       ? shortcuts.match(input, config.language)
       : { action: "numbers", command };
   const target = !step && pointTarget(input, config.language);
   const saved = isWorkflow(input);
+  const task = desktopTask();
+  // A number on the screen, or a step that a lesson should remember, is the
+  // app's own command. The task would do it without the lesson noticing.
+  const own = command !== undefined || (step && lesson && !lesson.editor);
+  const deskRoute =
+    task &&
+    !own &&
+    !target &&
+    !setup?.trial &&
+    (selection ||
+      task.route(input, {
+        step,
+        point: !!job?.point,
+        visual: typeof job?.focused === "function",
+        saved,
+        voice: !!job,
+        speech: false,
+      }));
+  if (task && !deskRoute) task.abandon();
   // File operations stay local on GNOME. Replay still requests sharing.
   const localWorkflow = driver.gnome && saved && managesWorkflows(input);
   if (!saved && !step && !configured() && !target) {
@@ -4157,6 +5268,7 @@ async function run(input, command) {
   }
   if (live) live.interrupt();
   else cancel();
+  companion = job;
   watchEscape();
   clearTimeout(idleTimer);
   const token = epoch;
@@ -4164,6 +5276,26 @@ async function run(input, command) {
   waiting = false;
   ui("busy", true);
   try {
+    if (deskRoute) {
+      // App launchers focus and verify a window, without emulating keystrokes.
+      return await desktopTurn(
+        task,
+        deskRoute,
+        input,
+        guard.signal,
+        !!job?.spoken,
+      );
+    }
+    // No fixed wording matched. Ask what a typed request means before
+    // looking at the screen. The answer goes through the usual reviews.
+    if (task?.understand && !step && !target && !saved && !job) {
+      const { signal } = guard;
+      const meant = await task
+        .understand(input, signal, (text) => ui("steering", text))
+        .catch(() => null);
+      if (signal.aborted) return;
+      if (meant) return await desktopTurn(task, meant, input, signal);
+    }
     // Only grant a release window to Enter already held at submission.
     // A button submit or a later keypress must use the normal input guard.
     driver.beginInput?.();
@@ -4173,7 +5305,10 @@ async function run(input, command) {
     const focusVersion = barFocusVersion;
     // Wayland has no local control map. Don't open GNOME's screen-sharing
     // dialog just to report that a number command has no matching control.
-    if (!localWorkflow && (command === undefined || !compositor))
+    if (
+      !localWorkflow &&
+      (command === undefined || !compositor || hereNumbers())
+    )
       ({ window, forced } = (await release()) ?? {});
     if (token !== epoch) return;
     // Keys must reach the window people came from, however they sent this.
@@ -4190,6 +5325,31 @@ async function run(input, command) {
       if (token !== epoch) return;
     }
 
+    if (job?.point) {
+      if (
+        !driver.hypr ||
+        companion !== job ||
+        provider() !== "here" ||
+        reviewMode() !== "all"
+      )
+        throw Error("Paused · Local review unavailable.");
+      status("Verifying the selected text");
+      const click = await job.point.prepare(
+        capture,
+        job.focused.expected,
+        guard.signal,
+      );
+      if (token !== epoch || companion !== job) return;
+      const steps = [click];
+      reviewedSingles.add(steps);
+      await act(steps, false);
+      if (token === epoch) {
+        if (guard.unverified || guard.unverifiedClick || guard.lost)
+          stop("Paused · I sent the click but couldn’t confirm the result.");
+        else finish(tr("Done"));
+      }
+      return;
+    }
     await followScreen({ pointer: !!step && atPointer([step]) });
     if (token !== epoch) return;
     if (windowOnly.active) {
@@ -4211,11 +5371,16 @@ async function run(input, command) {
     } else if (step) {
       if (!["label", "open", "record"].includes(step.action)) await delay(35);
       if (token !== epoch) return;
+      const steps = [step];
+      if (job && driver.hypr && step.action === "type" && needsReview(step))
+        reviewedSingles.add(steps);
       const result =
         step.action === "numbers"
           ? await navigate(step.command)
-          : await act([step], true);
+          : await act(steps, !job || !needsReview(step));
       if (token === epoch) {
+        if (reviewedSingles.has(steps) && (guard.unverified || guard.lost))
+          return stop("Paused · I typed but couldn’t confirm the result.");
         shortcuts.completed(step);
         const done = tr("Done");
         // Advice about the numbers isn't a success. It goes in the bar.
@@ -4230,7 +5395,10 @@ async function run(input, command) {
         arm();
         status(tr("Looking at your screen"));
       }
-      if (await guard.point(input, config.language)) {
+      if (
+        (await pointHere(target)) ||
+        (await guard.point(input, config.language))
+      ) {
         if (token === epoch) finish(tr("Marked"));
         return;
       }
@@ -4279,6 +5447,8 @@ function windowFor(file, options) {
   return win;
 }
 function cleanup() {
+  cancelScroll();
+  driver.desk?.clear();
   clearThinkingBar();
   visibility?.cancelFocus?.();
   browser.close();
@@ -4367,10 +5537,17 @@ else
     if (windows) trueFocus(bar, () => driver.active());
     toBar = mail(bar.webContents);
     visibility = new Visibility(bar, driver, driver.leaving && barLeaves);
+    bar.on("hide", hideTalk);
+    bar.on("minimize", hideTalk);
+    bar.on("unresponsive", hideTalk);
+    bar.webContents.on("render-process-gone", hideTalk);
+    powerMonitor.on("suspend", hideTalk);
+    powerMonitor.on("lock-screen", hideTalk);
     if (waylandOnly)
       bar.on("blur", () => {
         previous = undefined;
       });
+    bar.on("blur", forgetScrollOffer);
     bar.on("focus", barFocused);
     if (linux && !waylandOnly)
       bar.on("show", () => {
@@ -4504,6 +5681,8 @@ else
     bar.once("ready-to-show", () => {
       barReady = true;
       if (startedAtLogin) return;
+      if (process.argv.includes("--corner") && desktopTask())
+        return collapseChat(true);
       if (!waylandOnly && !config.onboarded)
         return setup.open(config.setupStep || "welcome");
       if (process.argv.includes("--settings") && !waylandOnly)

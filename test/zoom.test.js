@@ -342,7 +342,7 @@ test("a model on this computer can correct a close-up too", async () => {
         );
       },
     );
-    await client.ask("Click the small icon");
+    await client.ask("Click the small icon beside the date");
     assert.deepEqual(log.errors, [], provider);
     assert.equal(log.zooms.length, 1, provider);
     assert.deepEqual(log.actions[0].steps, [mapped], provider);
@@ -622,7 +622,7 @@ for (const provider of ["here", "studio", "ollama"]) {
           );
         },
       );
-      await client.ask("Click the small icon");
+      await client.ask("Click the small icon beside the date");
       assert.deepEqual(log.errors, []);
       assert.equal(log.done.length, 1);
       if (provider === "here") assert.match(log.done[0], /can’t tell/);

@@ -736,7 +736,12 @@ class Guard {
   async before(
     step,
     check,
-    { requireReview = false, background = false, putBack } = {},
+    {
+      requireReview = false,
+      background = false,
+      putBack,
+      afterPointerApproval,
+    } = {},
   ) {
     const { signal, observation, capture } = this;
     this.cached = null;
@@ -868,7 +873,8 @@ class Guard {
       allowed = answer;
       this.answered = true;
       signal.throwIfAborted();
-      await this.delay(85);
+      if (answer.clicks && afterPointerApproval) await afterPointerApproval();
+      else await this.delay(85);
       signal.throwIfAborted();
       await check(true);
       // The question was about this app. Never answer it in another one.

@@ -48,6 +48,16 @@ const korean = {
   "Type browser commands in the bar.":
     "브라우저 명령은 입력창에 직접 입력하세요.",
   Cancelled: "취소했습니다",
+  "Paused · The display changed. Review the selected area again.":
+    "일시 정지 · 화면이 바뀌었습니다. 선택한 영역을 다시 확인하세요.",
+  "Paused · Couldn’t verify the active window.":
+    "일시 정지 · 활성 창을 확인할 수 없습니다.",
+  "Paused · Couldn’t verify the foreground window.":
+    "일시 정지 · 맨 앞의 창을 확인할 수 없습니다.",
+  "Opensky needs an idle local bar with all reviews enabled.":
+    "Opensky를 사용하려면 로컬 입력창이 대기 중이고 모든 검토가 켜져 있어야 합니다.",
+  "Paused · Local review unavailable.":
+    "일시 정지 · 로컬 검토를 사용할 수 없습니다.",
   "Paused · Waiting for a new screen.":
     "일시 정지 · 새 화면을 기다리고 있습니다.",
   "Opensky did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.":
@@ -1157,6 +1167,14 @@ const simplifiedChinese = {
     "请键入“learn workflow”，后面加上简短名称。",
   "Type browser commands in the bar.": "请在输入栏中键入浏览器命令。",
   Cancelled: "已取消",
+  "Paused · The display changed. Review the selected area again.":
+    "已暂停 · 屏幕已变化。请重新检查所选区域。",
+  "Paused · Couldn’t verify the active window.": "已暂停 · 无法确认活动窗口。",
+  "Paused · Couldn’t verify the foreground window.":
+    "已暂停 · 无法确认最前面的窗口。",
+  "Opensky needs an idle local bar with all reviews enabled.":
+    "Opensky 需要本地输入栏处于空闲状态，并已开启所有审核。",
+  "Paused · Local review unavailable.": "已暂停 · 本地审核不可用。",
   "Paused · Waiting for a new screen.": "已暂停 · 正在等待新画面。",
   "Opensky did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.":
     "Opensky 已完成第一部分，但无法确定是否已全部完成。请查看屏幕，然后提出下一步。",
@@ -2219,6 +2237,15 @@ const traditionalChinese = {
     "請鍵入「learn workflow」，後面加上簡短名稱。",
   "Type browser commands in the bar.": "請在輸入列中鍵入瀏覽器指令。",
   Cancelled: "已取消",
+  "Paused · The display changed. Review the selected area again.":
+    "已暫停 · 螢幕已變更。請重新檢查所選區域。",
+  "Paused · Couldn’t verify the active window.":
+    "已暫停 · 無法確認使用中的視窗。",
+  "Paused · Couldn’t verify the foreground window.":
+    "已暫停 · 無法確認最前方的視窗。",
+  "Opensky needs an idle local bar with all reviews enabled.":
+    "Opensky 需要本機輸入列處於閒置狀態，並已開啟所有審核。",
+  "Paused · Local review unavailable.": "已暫停 · 無法使用本機審核。",
   "Paused · Waiting for a new screen.": "已暫停 · 正在等候新畫面。",
   "Opensky did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.":
     "Opensky 已完成第一部分，但無法確定是否已全部完成。請查看螢幕，然後提出下一步。",

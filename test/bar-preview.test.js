@@ -40,6 +40,7 @@ function loadBar(options = {}) {
       append(...nodes) {
         this.children.push(...nodes);
       },
+      before() {},
       replaceChildren(...nodes) {
         this.children = nodes;
       },
@@ -83,6 +84,7 @@ function loadBar(options = {}) {
       querySelector: () => null,
       createElement: (tag) =>
         tag === "video" && options.video ? options.video : element(tag),
+      addEventListener() {},
     },
     screen: options.screen || { availHeight: 900 },
     getComputedStyle: () => ({ font: "14px sans-serif" }),
@@ -97,6 +99,7 @@ function loadBar(options = {}) {
     navigator: {
       mediaDevices: {
         getUserMedia: options.getUserMedia || (async () => stream),
+        enumerateDevices: options.enumerateDevices,
         getDisplayMedia: options.getDisplayMedia || (async () => stream),
       },
     },
@@ -655,6 +658,47 @@ test("only the current worklet can report audio or stop a restarted session", as
     ["audio", data],
     ["stop", "microphone"],
   ]);
+});
+
+test("the microphone without the speakers' sound is used if there is one", async () => {
+  const usual = {
+    channelCount: 1,
+    noiseSuppression: true,
+    echoCancellation: true,
+  };
+  const own = {
+    kind: "audioinput",
+    label: "Opensky microphone",
+    deviceId: "own",
+  };
+  const other = { kind: "audioinput", label: "Microphone", deviceId: "other" };
+  for (const [devices, works, want] of [
+    [undefined, true, [usual]],
+    [[other], true, [usual]],
+    [[other, { ...own, kind: "audiooutput" }], true, [usual]],
+    [[other, own], true, ["own"]],
+    // It has just gone: the usual one is still there.
+    [[other, own], false, ["own", usual]],
+  ]) {
+    const asked = [];
+    const { submit } = loadBar({
+      enumerateDevices: devices && (async () => devices),
+      getUserMedia: async ({ audio }) => {
+        asked.push(audio);
+        if (audio.deviceId && !works) throw Error("OverconstrainedError");
+        return { getTracks: () => [], getAudioTracks: () => [] };
+      },
+    });
+    await submit();
+    assert.equal(asked.length, want.length);
+    want.forEach((w, i) => {
+      if (w === "own") {
+        assert.equal(asked[i].deviceId.exact, "own");
+        // Chromium's own filter would only take pieces out of the voice.
+        assert.equal(asked[i].echoCancellation, false);
+      } else assert.deepEqual({ ...asked[i] }, w);
+    });
+  }
 });
 
 test("voice reports a lost track or mismatched PCM without forwarding it", async () => {

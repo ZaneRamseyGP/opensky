@@ -348,6 +348,9 @@ test("Subscription guards malformed delta, completed item, and missing turn payl
     account() {
       return true;
     }
+    async withoutServers() {
+      return {};
+    }
     async request(method) {
       if (method === "model/list")
         return {
@@ -521,6 +524,9 @@ test("closed Subscription ignores late ask and audio calls", async () => {
   class Mock {
     account() {
       return true;
+    }
+    async withoutServers() {
+      return {};
     }
     async request(method) {
       if (method === "model/list")

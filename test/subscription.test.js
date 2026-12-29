@@ -12,6 +12,9 @@ class Mock {
   account() {
     return true;
   }
+  async withoutServers() {
+    return {};
+  }
   async request(method, p) {
     if (method === "config/read") return { config: {} };
     this.messages.push({ method, p });
