@@ -523,6 +523,8 @@ Opensky understands many short requests by itself. They run at once, don’t nee
 | **CMD-7** | “Press Command A”, “Press Command+A” and “Press Command-A” mean the same local shortcut. Whisper can mix spaces and plus signs, as in “Press Command Shift + P”. An empty key between two plus signs still makes the shortcut invalid. A shortcut must end with exactly one key, which can have a name like “Page Down”. “Press Next” means a button on the screen, so it goes to your AI. As a step in a saved workflow, `press next` is still Page Down. |
 | **CMD-8** | Sentence endings such as 。, ！ and ？ work on complete commands, and so does the “¡” in front of a Spanish one. A period that names a key, as in `press primary+.`, stays part of the shortcut. In Chinese, “往上滑” and “往下滑” scroll up and down locally. Spanish “Desplázate hacia abajo” and “Desplázate hacia arriba” stay local when Whisper writes the verb as “desplazate” or “desplásate”. Only complete commands match. |
 
+**Opensky Local, in this fork.** `npm run local` starts a second version of the app for Omarchy on Hyprland, built on the same bar, drivers and checks. Its rules differ from the ones in this guide. A request is its own approval, it works in windows you don’t have in front, and the microphone stays on until you say you’re done. [local/FEATURES.md](local/FEATURES.md) describes all of it. `npm start` starts the regular app, and this guide holds for that one.
+
 ### Screens
 
 <table>

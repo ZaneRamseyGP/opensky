@@ -1,3 +1,5 @@
+> **This is an unofficial fork.** It is Opensky 0.9.20 plus **Opensky Local**, a version for Omarchy on Hyprland (Apple Silicon) that works across windows and workspaces, without approval cards. [Everything it can do](local/FEATURES.md) · [Install it](local/BUILD.md) · [Read this first](local/README.md). It is a personal version, mostly written by a coding assistant, and not supported by the original project. **Everything below is the [original project's](https://github.com/saadkamal/opensky) text, and its downloads are the original app, without Opensky Local.**
+
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/"><img src="docs/social.png" width="600" alt="Opensky — Your computer, by voice. Open source. Use your ChatGPT plan, your own key or local AI."></a>
 </p>
