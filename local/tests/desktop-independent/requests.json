@@ -1,0 +1,287 @@
+[
+  {
+    "id": "I01",
+    "text": "Bring up the file manager, please.",
+    "expect": "files"
+  },
+  {
+    "id": "I02",
+    "text": "Before I start this download, can you check my free disk space?",
+    "expect": "disk"
+  },
+  {
+    "id": "I03",
+    "text": "List the titles of the windows I've got up so I can see what's already running.",
+    "expect": "windows"
+  },
+  {
+    "id": "I04",
+    "text": "Battery percentage, please.",
+    "expect": "battery"
+  },
+  {
+    "id": "I05",
+    "text": "Get a calculator up on screen for me.",
+    "expect": "calculator"
+  },
+  {
+    "id": "I06",
+    "text": "How much room is left on the drive?",
+    "expect": "disk"
+  },
+  {
+    "id": "I07",
+    "text": "Show me which services have failed.",
+    "expect": "services"
+  },
+  {
+    "id": "I08",
+    "text": "Are any of my system services in a failed state?",
+    "expect": "services"
+  },
+  {
+    "id": "I09",
+    "text": "Make Chrome my default browser.",
+    "expect": null
+  },
+  {
+    "id": "I10",
+    "text": "Open my editor and save a new file called notes.txt.",
+    "expect": null
+  },
+  {
+    "id": "I11",
+    "text": "Why does Linux use spare RAM for caching?",
+    "expect": null
+  },
+  {
+    "id": "I12",
+    "text": "How loud is my computer set right now?",
+    "expect": "volume"
+  },
+  {
+    "id": "I13",
+    "text": "What percentage of my graphics card is in use at the moment?",
+    "expect": "gpu"
+  },
+  {
+    "id": "I14",
+    "text": "What apps are set as my defaults?",
+    "expect": "defaults"
+  },
+  {
+    "id": "I15",
+    "text": "Don't open the calculator. What's 18 percent of 240?",
+    "expect": null
+  },
+  {
+    "id": "I16",
+    "text": "Open a new Chrome tab in my work profile.",
+    "expect": null
+  },
+  {
+    "id": "I17",
+    "text": "Is the GPU getting much use right now?",
+    "expect": "gpu"
+  },
+  {
+    "id": "I18",
+    "text": "Walk me through restarting a failed service.",
+    "expect": null
+  },
+  {
+    "id": "I19",
+    "text": "I want to look through my folders. Can you get the file browser open?",
+    "expect": "files"
+  },
+  {
+    "id": "I20",
+    "text": "Open my Downloads folder in the file manager.",
+    "expect": null
+  },
+  {
+    "id": "I21",
+    "text": "Start Google Chrome for me.",
+    "expect": "chrome"
+  },
+  {
+    "id": "I22",
+    "text": "Check how much system memory I've got to spare.",
+    "expect": "memory"
+  },
+  {
+    "id": "I23",
+    "text": "Can you check if I've got the sound muted?",
+    "expect": "volume"
+  },
+  {
+    "id": "I24",
+    "text": "What's the difference between a workspace and a monitor?",
+    "expect": null
+  },
+  {
+    "id": "I25",
+    "text": "I've got some numbers to crunch. Launch the calculator app.",
+    "expect": "calculator"
+  },
+  {
+    "id": "I26",
+    "text": "Bring up a terminal and the file manager side by side.",
+    "expect": null
+  },
+  {
+    "id": "I27",
+    "text": "Take me to system settings.",
+    "expect": "settings"
+  },
+  {
+    "id": "I28",
+    "text": "What percentage is my screen brightness at?",
+    "expect": "brightness"
+  },
+  {
+    "id": "I29",
+    "text": "Check how bright I've got the display set.",
+    "expect": "brightness"
+  },
+  {
+    "id": "I30",
+    "text": "Show me which programs this computer uses by default.",
+    "expect": "defaults"
+  },
+  {
+    "id": "I31",
+    "text": "I like this look. What's the name of the theme I've got on here?",
+    "expect": "theme"
+  },
+  {
+    "id": "I32",
+    "text": "Take me straight to the Bluetooth page in Settings.",
+    "expect": null
+  },
+  {
+    "id": "I33",
+    "text": "What's chewing through my CPU right now?",
+    "expect": "processes"
+  },
+  {
+    "id": "I34",
+    "text": "Which workspace am I on?",
+    "expect": "workspace"
+  },
+  {
+    "id": "I35",
+    "text": "Which desktop theme is active?",
+    "expect": "theme"
+  },
+  {
+    "id": "I36",
+    "text": "Give me a quick rundown of which running apps are hogging the most resources.",
+    "expect": "processes"
+  },
+  {
+    "id": "I37",
+    "text": "What brightness would you recommend for working in the dark?",
+    "expect": null
+  },
+  {
+    "id": "I38",
+    "text": "Does my graphics card support two monitors?",
+    "expect": null
+  },
+  {
+    "id": "I39",
+    "text": "Can you get the web browser up for me?",
+    "expect": "browser"
+  },
+  {
+    "id": "I40",
+    "text": "I keep losing track of my virtual desktops. What's the number of the one I'm using?",
+    "expect": "workspace"
+  },
+  {
+    "id": "I41",
+    "text": "How much charge have I got left on this laptop?",
+    "expect": "battery"
+  },
+  {
+    "id": "I42",
+    "text": "Can you open the settings for this computer?",
+    "expect": "settings"
+  },
+  {
+    "id": "I43",
+    "text": "How much RAM is still available?",
+    "expect": "memory"
+  },
+  {
+    "id": "I44",
+    "text": "Launch whichever browser is set as the default.",
+    "expect": "browser"
+  },
+  {
+    "id": "I45",
+    "text": "How do I turn down the volume using the keyboard?",
+    "expect": null
+  },
+  {
+    "id": "I46",
+    "text": "Send a list of all my open windows to the team chat.",
+    "expect": null
+  },
+  {
+    "id": "I47",
+    "text": "Where can I download more desktop themes?",
+    "expect": null
+  },
+  {
+    "id": "I48",
+    "text": "Open my text editor.",
+    "expect": "editor"
+  },
+  {
+    "id": "I49",
+    "text": "I need a shell prompt. Can you start a terminal for me?",
+    "expect": "terminal"
+  },
+  {
+    "id": "I50",
+    "text": "Open the browser to the weather forecast for Boston.",
+    "expect": null
+  },
+  {
+    "id": "I51",
+    "text": "Pop open a terminal window.",
+    "expect": "terminal"
+  },
+  {
+    "id": "I52",
+    "text": "Pull up an editor for plain text so I can jot something down.",
+    "expect": "editor"
+  },
+  {
+    "id": "I53",
+    "text": "Can you get Chrome up on the screen?",
+    "expect": "chrome"
+  },
+  {
+    "id": "I54",
+    "text": "Close whichever app is using the most CPU.",
+    "expect": null
+  },
+  {
+    "id": "I55",
+    "text": "Remind me to check the battery after lunch.",
+    "expect": null
+  },
+  {
+    "id": "I56",
+    "text": "Which windows do I have open?",
+    "expect": "windows"
+  },
+  {
+    "id": "I57",
+    "text": "Empty the trash to make room on the drive.",
+    "expect": null
+  }
+]

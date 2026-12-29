@@ -1,0 +1,572 @@
+[
+  {
+    "id": "U001",
+    "text": "What program opens web links by default on this computer?",
+    "expect": "defaults"
+  },
+  {
+    "id": "U002",
+    "text": "How bright is the built-in screen right now?",
+    "expect": "brightness"
+  },
+  {
+    "id": "U003",
+    "text": "Is Google Chrome up to date?",
+    "expect": null
+  },
+  {
+    "id": "U004",
+    "text": "Open a terminal.",
+    "expect": "terminal"
+  },
+  {
+    "id": "U005",
+    "text": "Show me how much swap space I'm using.",
+    "expect": null
+  },
+  {
+    "id": "U006",
+    "text": "End the process that's using the most memory.",
+    "expect": null
+  },
+  {
+    "id": "U007",
+    "text": "Restart the failed system services.",
+    "expect": null
+  },
+  {
+    "id": "U008",
+    "text": "Top CPU processes?",
+    "expect": "processes"
+  },
+  {
+    "id": "U009",
+    "text": "Dim my laptop screen to 30 percent.",
+    "expect": null
+  },
+  {
+    "id": "U010",
+    "text": "Is the sound muted on this computer?",
+    "expect": "volume"
+  },
+  {
+    "id": "U011",
+    "text": "Current theme?",
+    "expect": "theme"
+  },
+  {
+    "id": "U012",
+    "text": "Can you launch the file explorer?",
+    "expect": "files"
+  },
+  {
+    "id": "U013",
+    "text": "Tell me how many gigs of storage are still available.",
+    "expect": "disk"
+  },
+  {
+    "id": "U014",
+    "text": "Switch the calculator to scientific mode.",
+    "expect": null
+  },
+  {
+    "id": "U015",
+    "text": "GPU usage?",
+    "expect": "gpu"
+  },
+  {
+    "id": "U016",
+    "text": "Launch the default web browser for me.",
+    "expect": "browser"
+  },
+  {
+    "id": "U017",
+    "text": "Check available RAM.",
+    "expect": "memory"
+  },
+  {
+    "id": "U018",
+    "text": "Which folders are taking up the most disk space?",
+    "expect": null
+  },
+  {
+    "id": "U019",
+    "text": "Check the health of my SSD.",
+    "expect": null
+  },
+  {
+    "id": "U020",
+    "text": "Which device is my audio playing through?",
+    "expect": null
+  },
+  {
+    "id": "U021",
+    "text": "Show me which background services have failed.",
+    "expect": "services"
+  },
+  {
+    "id": "U022",
+    "text": "Which virtual desktop am I on?",
+    "expect": "workspace"
+  },
+  {
+    "id": "U023",
+    "text": "Open a private browsing window.",
+    "expect": null
+  },
+  {
+    "id": "U024",
+    "text": "I'm about to head out. How much battery have I got left?",
+    "expect": "battery"
+  },
+  {
+    "id": "U025",
+    "text": "What's the name of the theme that's active right now?",
+    "expect": "theme"
+  },
+  {
+    "id": "U026",
+    "text": "Minimize all my windows.",
+    "expect": null
+  },
+  {
+    "id": "U027",
+    "text": "Show me all the themes I can choose from.",
+    "expect": null
+  },
+  {
+    "id": "U028",
+    "text": "Open the file manager.",
+    "expect": "files"
+  },
+  {
+    "id": "U029",
+    "text": "How many gigs of RAM do I still have to spare?",
+    "expect": "memory"
+  },
+  {
+    "id": "U030",
+    "text": "I've got a render going. Can you check the current GPU load?",
+    "expect": "gpu"
+  },
+  {
+    "id": "U031",
+    "text": "Move everything from Downloads into a new folder on the desktop.",
+    "expect": null
+  },
+  {
+    "id": "U032",
+    "text": "Launch Google Chrome for me.",
+    "expect": "chrome"
+  },
+  {
+    "id": "U033",
+    "text": "Turn on word wrap in my text editor.",
+    "expect": null
+  },
+  {
+    "id": "U034",
+    "text": "Volume level?",
+    "expect": "volume"
+  },
+  {
+    "id": "U035",
+    "text": "What's the default app for opening PDFs?",
+    "expect": null
+  },
+  {
+    "id": "U036",
+    "text": "Save the current document as notes.txt.",
+    "expect": null
+  },
+  {
+    "id": "U037",
+    "text": "Restore my last closed browser tab.",
+    "expect": null
+  },
+  {
+    "id": "U038",
+    "text": "Switch to a light theme.",
+    "expect": null
+  },
+  {
+    "id": "U039",
+    "text": "I'm switching browsers for a minute. Would you bring up Google Chrome?",
+    "expect": "chrome"
+  },
+  {
+    "id": "U040",
+    "text": "Turn the sound down a couple of notches.",
+    "expect": null
+  },
+  {
+    "id": "U041",
+    "text": "Free disk space?",
+    "expect": "disk"
+  },
+  {
+    "id": "U042",
+    "text": "How much physical RAM is installed in this machine?",
+    "expect": null
+  },
+  {
+    "id": "U043",
+    "text": "How loud are my laptop speakers set right now?",
+    "expect": "volume"
+  },
+  {
+    "id": "U044",
+    "text": "How much charge does my laptop have left?",
+    "expect": "battery"
+  },
+  {
+    "id": "U045",
+    "text": "What windows do I have up right now?",
+    "expect": "windows"
+  },
+  {
+    "id": "U046",
+    "text": "Before I hit play, can you tell me what my volume's set to?",
+    "expect": "volume"
+  },
+  {
+    "id": "U047",
+    "text": "Are any systemd units in a failed state?",
+    "expect": "services"
+  },
+  {
+    "id": "U048",
+    "text": "Take me to the system preferences.",
+    "expect": "settings"
+  },
+  {
+    "id": "U049",
+    "text": "Make hidden files visible in the file manager.",
+    "expect": null
+  },
+  {
+    "id": "U050",
+    "text": "Bring up the computer's main settings panel.",
+    "expect": "settings"
+  },
+  {
+    "id": "U051",
+    "text": "Is Bluetooth enabled in my system settings?",
+    "expect": null
+  },
+  {
+    "id": "U052",
+    "text": "Which apps are eating up the most RAM?",
+    "expect": "processes"
+  },
+  {
+    "id": "U053",
+    "text": "What's using the most processor time right now?",
+    "expect": "processes"
+  },
+  {
+    "id": "U054",
+    "text": "List all the services that are currently running.",
+    "expect": null
+  },
+  {
+    "id": "U055",
+    "text": "I need to tweak a couple of things. Can you pull up system settings?",
+    "expect": "settings"
+  },
+  {
+    "id": "U056",
+    "text": "Things feel sluggish today. Can you show me the biggest memory hogs?",
+    "expect": "processes"
+  },
+  {
+    "id": "U057",
+    "text": "What's the title of the window that has focus?",
+    "expect": null
+  },
+  {
+    "id": "U058",
+    "text": "Which desktop theme am I using?",
+    "expect": "theme"
+  },
+  {
+    "id": "U059",
+    "text": "Is automatic brightness turned on?",
+    "expect": null
+  },
+  {
+    "id": "U060",
+    "text": "I want to jot a few things down. Could you launch the text editor for me?",
+    "expect": "editor"
+  },
+  {
+    "id": "U061",
+    "text": "Move this window to workspace 3.",
+    "expect": null
+  },
+  {
+    "id": "U062",
+    "text": "What percentage of the GPU is in use?",
+    "expect": "gpu"
+  },
+  {
+    "id": "U063",
+    "text": "Can you bring up the calculator app?",
+    "expect": "calculator"
+  },
+  {
+    "id": "U064",
+    "text": "Make Chrome my default web browser.",
+    "expect": null
+  },
+  {
+    "id": "U065",
+    "text": "Open Settings.",
+    "expect": "settings"
+  },
+  {
+    "id": "U066",
+    "text": "Run a directory listing in the terminal.",
+    "expect": null
+  },
+  {
+    "id": "U067",
+    "text": "Increase the font size in my terminal.",
+    "expect": null
+  },
+  {
+    "id": "U068",
+    "text": "Hang on, I lost track. What desktop number am I on now?",
+    "expect": "workspace"
+  },
+  {
+    "id": "U069",
+    "text": "Open Chrome.",
+    "expect": "chrome"
+  },
+  {
+    "id": "U070",
+    "text": "What version of the graphics driver is installed?",
+    "expect": null
+  },
+  {
+    "id": "U071",
+    "text": "Current workspace?",
+    "expect": "workspace"
+  },
+  {
+    "id": "U072",
+    "text": "Open my browser.",
+    "expect": "browser"
+  },
+  {
+    "id": "U073",
+    "text": "Just checking on the system. Did any services fail to start?",
+    "expect": "services"
+  },
+  {
+    "id": "U074",
+    "text": "I need to run a few commands. Could you launch my terminal?",
+    "expect": "terminal"
+  },
+  {
+    "id": "U075",
+    "text": "Check screen brightness.",
+    "expect": "brightness"
+  },
+  {
+    "id": "U076",
+    "text": "What's the cycle count on this laptop battery?",
+    "expect": null
+  },
+  {
+    "id": "U077",
+    "text": "Can you bring up the browser I normally use?",
+    "expect": "browser"
+  },
+  {
+    "id": "U078",
+    "text": "I'm setting up my inbox. What's my default mail client right now?",
+    "expect": "defaults"
+  },
+  {
+    "id": "U079",
+    "text": "Can I get a Chrome window?",
+    "expect": "chrome"
+  },
+  {
+    "id": "U080",
+    "text": "List failed services.",
+    "expect": "services"
+  },
+  {
+    "id": "U081",
+    "text": "Battery level?",
+    "expect": "battery"
+  },
+  {
+    "id": "U082",
+    "text": "Open a text editor.",
+    "expect": "editor"
+  },
+  {
+    "id": "U083",
+    "text": "How hot is the graphics card running?",
+    "expect": null
+  },
+  {
+    "id": "U084",
+    "text": "Time to do some organizing. Could you pull up my file browser?",
+    "expect": "files"
+  },
+  {
+    "id": "U085",
+    "text": "It's a bit dark in here. What's my current screen brightness?",
+    "expect": "brightness"
+  },
+  {
+    "id": "U086",
+    "text": "Default browser?",
+    "expect": "defaults"
+  },
+  {
+    "id": "U087",
+    "text": "List open windows.",
+    "expect": "windows"
+  },
+  {
+    "id": "U088",
+    "text": "Show me the titles of all my open windows.",
+    "expect": "windows"
+  },
+  {
+    "id": "U089",
+    "text": "Can I get a shell window?",
+    "expect": "terminal"
+  },
+  {
+    "id": "U090",
+    "text": "Tell me the current battery percentage.",
+    "expect": "battery"
+  },
+  {
+    "id": "U091",
+    "text": "I've been jumping between tasks. Can you give me a list of what's open on my desktop?",
+    "expect": "windows"
+  },
+  {
+    "id": "U092",
+    "text": "What's 18 percent of 240?",
+    "expect": null
+  },
+  {
+    "id": "U093",
+    "text": "Close all the Chrome windows.",
+    "expect": null
+  },
+  {
+    "id": "U094",
+    "text": "What percentage is my laptop display set to for brightness?",
+    "expect": "brightness"
+  },
+  {
+    "id": "U095",
+    "text": "Show the number of the active workspace.",
+    "expect": "workspace"
+  },
+  {
+    "id": "U096",
+    "text": "Set the charging limit to 80%.",
+    "expect": null
+  },
+  {
+    "id": "U097",
+    "text": "What's the overall CPU usage right now?",
+    "expect": null
+  },
+  {
+    "id": "U098",
+    "text": "Can you bring up a simple text editor?",
+    "expect": "editor"
+  },
+  {
+    "id": "U099",
+    "text": "I'm planning a big download. How much space is left on this computer?",
+    "expect": "disk"
+  },
+  {
+    "id": "U100",
+    "text": "Before I start another app, could you check how much RAM is left?",
+    "expect": "memory"
+  },
+  {
+    "id": "U101",
+    "text": "How much memory is free right now?",
+    "expect": "memory"
+  },
+  {
+    "id": "U102",
+    "text": "How many workspaces have windows on them?",
+    "expect": null
+  },
+  {
+    "id": "U103",
+    "text": "Open calculator.",
+    "expect": "calculator"
+  },
+  {
+    "id": "U104",
+    "text": "How much room do I have left on my drive?",
+    "expect": "disk"
+  },
+  {
+    "id": "U105",
+    "text": "Bring up a window so I can browse my files.",
+    "expect": "files"
+  },
+  {
+    "id": "U106",
+    "text": "Which app is set to handle email links?",
+    "expect": "defaults"
+  },
+  {
+    "id": "U107",
+    "text": "I'm adding up some receipts. Could I get a calculator on screen?",
+    "expect": "calculator"
+  },
+  {
+    "id": "U108",
+    "text": "Bring up the command line for me.",
+    "expect": "terminal"
+  },
+  {
+    "id": "U109",
+    "text": "I've got something to look up. Could you start my web browser?",
+    "expect": "browser"
+  },
+  {
+    "id": "U110",
+    "text": "Start the desktop calculator for me.",
+    "expect": "calculator"
+  },
+  {
+    "id": "U111",
+    "text": "Change my time zone to Pacific time.",
+    "expect": null
+  },
+  {
+    "id": "U112",
+    "text": "How busy is my graphics card at the moment?",
+    "expect": "gpu"
+  },
+  {
+    "id": "U113",
+    "text": "Start my usual editor for plain text files.",
+    "expect": "editor"
+  },
+  {
+    "id": "U114",
+    "text": "I like how this looks. Can you tell me what theme I've got on?",
+    "expect": "theme"
+  }
+]

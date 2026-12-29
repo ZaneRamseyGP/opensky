@@ -1,0 +1,5 @@
+#!/usr/bin/bash
+set -euo pipefail
+# Do not give an external dirname a copy of the inherited listener.
+case "$0" in */*) cd -- "${0%/*}" ;; esac
+exec /usr/bin/python -I -B vision_host.py

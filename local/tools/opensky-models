@@ -1,0 +1,152 @@
+#!/usr/bin/node
+"use strict";
+
+const { spawnSync } = require("node:child_process");
+const {
+  readProfiles,
+  writeProfiles,
+  profile,
+  secretArgs,
+} = require("../live/providers");
+const { validate } = require("../live/model-transport");
+
+const usage = [
+  "opensky-models list",
+  "opensky-models add ID loopback MODEL http://127.0.0.1:PORT/v1",
+  "opensky-models add ID compatible MODEL https://HOST/v1",
+  "opensky-models add ID anthropic MODEL",
+  "opensky-models add ID codex MODEL",
+  "opensky-models key ID",
+  "opensky-models remove ID",
+  "",
+  "Register a model here, then select it in Models. Use a new ID per profile.",
+  "Only compatible and anthropic profiles use a key. Enter it at the keyring prompt.",
+  "Removing a profile leaves any saved key in the system keyring.",
+].join("\n");
+
+function fail(message, code = 1) {
+  console.error(message);
+  process.exitCode = code;
+}
+function validId(id) {
+  return (
+    typeof id === "string" &&
+    /^[a-z][a-z0-9-]{0,30}$/.test(id) &&
+    !/^(chatgpt|cx-)/.test(id)
+  );
+}
+function check(id, raw) {
+  if (!validId(id)) throw Error();
+  profile(id, raw);
+  if (raw.kind !== "codex") validate(raw);
+}
+function needsKey(raw) {
+  return raw.kind === "compatible" || raw.kind === "anthropic";
+}
+function store(id, raw) {
+  if (!needsKey(raw)) return fail("This profile does not use an Opensky key.");
+  if (!process.stdin.isTTY || !process.stdout.isTTY || !process.stderr.isTTY)
+    return fail(
+      "Run this command in an interactive terminal. Enter the key only at the keyring prompt.",
+    );
+  const endpoint =
+    raw.kind === "anthropic" ? "api.anthropic.com" : new URL(raw.baseURL).host;
+  const label = "Opensky Local " + id + " (" + endpoint + ")";
+  const result = spawnSync(
+    "/usr/bin/secret-tool",
+    ["store", "--label=" + label, ...secretArgs(id, raw)],
+    {
+      stdio: "inherit",
+      shell: false,
+    },
+  );
+  if (result.status !== 0)
+    return fail(
+      "The system keyring could not confirm storage. Check that secret-tool is installed and the keyring is unlocked.",
+    );
+  console.log("Saved the key in the system keyring for " + id + ".");
+}
+function main(args) {
+  const [command, id, kind, model, baseURL] = args;
+  if (
+    !args.length ||
+    (args.length === 1 && ["help", "-h", "--help"].includes(command))
+  )
+    return console.log(usage);
+  if (command === "list" && args.length === 1) {
+    const profiles = readProfiles();
+    const rows = Object.keys(profiles)
+      .sort()
+      .map((id) => {
+        const raw = profiles[id];
+        check(id, raw);
+        return [id, raw.kind, raw.model, raw.baseURL]
+          .filter(Boolean)
+          .join("\t");
+      });
+    return console.log(rows.join("\n") || "No custom models registered.");
+  }
+  if (
+    !["add", "key", "remove"].includes(command) ||
+    (command !== "add" && args.length !== 2)
+  )
+    return fail(usage, 2);
+  if (!validId(id))
+    return fail(
+      "Use 1 to 31 lowercase letters, digits or hyphens, starting with a letter. The prefixes chatgpt and cx- are reserved.",
+      2,
+    );
+  if (command === "add") {
+    if (!["loopback", "compatible", "anthropic", "codex"].includes(kind))
+      return fail(usage, 2);
+    const takesURL = kind === "loopback" || kind === "compatible";
+    if (args.length !== (takesURL ? 5 : 4)) return fail(usage, 2);
+    const raw = takesURL ? { kind, model, baseURL } : { kind, model };
+    try {
+      check(id, raw);
+    } catch {
+      return fail(
+        "Invalid profile. Check the provider, model ID and endpoint.",
+        2,
+      );
+    }
+    const profiles = readProfiles();
+    if (Object.hasOwn(profiles, id))
+      return fail(
+        "That ID already exists. Choose another or explicitly remove it first.",
+      );
+    writeProfiles({ ...profiles, [id]: raw });
+    console.log(
+      "Registered " +
+        id +
+        ". " +
+        (needsKey(raw)
+          ? "Run opensky-models key " + id + " to set its key. "
+          : "") +
+        "Select it in Models when ready.",
+    );
+    return;
+  }
+  const profiles = readProfiles();
+  if (!Object.hasOwn(profiles, id)) return fail("No profile has that ID.");
+  const raw = profiles[id];
+  check(id, raw);
+  if (command === "key") return store(id, raw);
+  const next = { ...profiles };
+  delete next[id];
+  writeProfiles(next);
+  console.log(
+    "Removed " +
+      id +
+      "." +
+      (needsKey(raw) ? " Any saved key remains in the system keyring." : ""),
+  );
+}
+
+try {
+  main(process.argv.slice(2));
+} catch {
+  fail(
+    "Could not update or read model profiles. Check the profile file and its permissions.",
+  );
+}

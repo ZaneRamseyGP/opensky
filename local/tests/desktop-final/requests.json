@@ -1,0 +1,477 @@
+[
+  {
+    "id": "F001",
+    "text": "How loud are my speakers set?",
+    "expect": "volume"
+  },
+  {
+    "id": "F002",
+    "text": "How do I sort by size in the file manager?",
+    "expect": null
+  },
+  {
+    "id": "F003",
+    "text": "Make Chrome my default browser.",
+    "expect": null
+  },
+  {
+    "id": "F004",
+    "text": "If I'm running low on disk space, empty the trash.",
+    "expect": null
+  },
+  {
+    "id": "F005",
+    "text": "Launch Google Chrome.",
+    "expect": "chrome"
+  },
+  {
+    "id": "F006",
+    "text": "List my open windows.",
+    "expect": "windows"
+  },
+  {
+    "id": "F007",
+    "text": "What's the volume at?",
+    "expect": "volume"
+  },
+  {
+    "id": "F008",
+    "text": "How much RAM is available?",
+    "expect": "memory"
+  },
+  {
+    "id": "F009",
+    "text": "Open the calculator.",
+    "expect": "calculator"
+  },
+  {
+    "id": "F010",
+    "text": "How much more RAM can my programs use right now?",
+    "expect": "memory"
+  },
+  {
+    "id": "F011",
+    "text": "What's my default browser?",
+    "expect": "defaults"
+  },
+  {
+    "id": "F012",
+    "text": "Give me the titles of all the windows I have up.",
+    "expect": "windows"
+  },
+  {
+    "id": "F013",
+    "text": "Give me the number of the active desktop.",
+    "expect": "workspace"
+  },
+  {
+    "id": "F014",
+    "text": "Open my notes in the default text editor.",
+    "expect": null
+  },
+  {
+    "id": "F015",
+    "text": "What's using the most CPU?",
+    "expect": "processes"
+  },
+  {
+    "id": "F016",
+    "text": "How much disk space is free?",
+    "expect": "disk"
+  },
+  {
+    "id": "F017",
+    "text": "How can a process be using more than 100% CPU?",
+    "expect": null
+  },
+  {
+    "id": "F018",
+    "text": "Send my current battery percentage to the group chat.",
+    "expect": null
+  },
+  {
+    "id": "F019",
+    "text": "Check my screen brightness.",
+    "expect": "brightness"
+  },
+  {
+    "id": "F020",
+    "text": "What shortcut opens a terminal?",
+    "expect": null
+  },
+  {
+    "id": "F021",
+    "text": "What's the current GPU temperature?",
+    "expect": null
+  },
+  {
+    "id": "F022",
+    "text": "Wait, which virtual desktop am I on again?",
+    "expect": "workspace"
+  },
+  {
+    "id": "F023",
+    "text": "Show me the biggest memory eaters running right now.",
+    "expect": "processes"
+  },
+  {
+    "id": "F024",
+    "text": "I've got a lot open. How much memory have I still got free?",
+    "expect": "memory"
+  },
+  {
+    "id": "F025",
+    "text": "What workspace am I on?",
+    "expect": "workspace"
+  },
+  {
+    "id": "F026",
+    "text": "Quit whatever's using the most CPU.",
+    "expect": null
+  },
+  {
+    "id": "F027",
+    "text": "Check my screen brightness and bump it up a notch.",
+    "expect": null
+  },
+  {
+    "id": "F028",
+    "text": "How much disk space should I keep free for updates?",
+    "expect": null
+  },
+  {
+    "id": "F029",
+    "text": "What's the keyboard backlight set to?",
+    "expect": null
+  },
+  {
+    "id": "F030",
+    "text": "Can you, um, pull up the settings for this computer?",
+    "expect": "settings"
+  },
+  {
+    "id": "F031",
+    "text": "Close all the windows I have open.",
+    "expect": null
+  },
+  {
+    "id": "F032",
+    "text": "Open my browser settings.",
+    "expect": null
+  },
+  {
+    "id": "F033",
+    "text": "Launch the app I use to browse my folders.",
+    "expect": "files"
+  },
+  {
+    "id": "F034",
+    "text": "Open my browser in a private window.",
+    "expect": null
+  },
+  {
+    "id": "F035",
+    "text": "Bring up the app for doing sums.",
+    "expect": "calculator"
+  },
+  {
+    "id": "F036",
+    "text": "Remind me, which app have I got set as the default for email?",
+    "expect": "defaults"
+  },
+  {
+    "id": "F037",
+    "text": "List all my open browser tabs.",
+    "expect": null
+  },
+  {
+    "id": "F038",
+    "text": "How much RAM is installed in this computer?",
+    "expect": null
+  },
+  {
+    "id": "F039",
+    "text": "Can you get a text editor going for me, please?",
+    "expect": "editor"
+  },
+  {
+    "id": "F040",
+    "text": "Open my web browser.",
+    "expect": "browser"
+  },
+  {
+    "id": "F041",
+    "text": "I've lost track. What windows have I got open across my desktops?",
+    "expect": "windows"
+  },
+  {
+    "id": "F042",
+    "text": "How high is the screen backlight turned up?",
+    "expect": "brightness"
+  },
+  {
+    "id": "F043",
+    "text": "Hey, can you see what percent my laptop battery's at?",
+    "expect": "battery"
+  },
+  {
+    "id": "F044",
+    "text": "Which color scheme is active for the whole desktop?",
+    "expect": "theme"
+  },
+  {
+    "id": "F045",
+    "text": "Things are a bit sluggish. Which apps are hogging all the RAM?",
+    "expect": "processes"
+  },
+  {
+    "id": "F046",
+    "text": "Open my default text editor.",
+    "expect": "editor"
+  },
+  {
+    "id": "F047",
+    "text": "Open the file manager.",
+    "expect": "files"
+  },
+  {
+    "id": "F048",
+    "text": "Hang on, is the sound muted right now?",
+    "expect": "volume"
+  },
+  {
+    "id": "F049",
+    "text": "How much battery does my wireless mouse have left?",
+    "expect": null
+  },
+  {
+    "id": "F050",
+    "text": "Check GPU usage.",
+    "expect": "gpu"
+  },
+  {
+    "id": "F051",
+    "text": "Open my bank's login page in my default browser.",
+    "expect": null
+  },
+  {
+    "id": "F052",
+    "text": "List the failed system services.",
+    "expect": "services"
+  },
+  {
+    "id": "F053",
+    "text": "Open Chrome with my work profile.",
+    "expect": null
+  },
+  {
+    "id": "F054",
+    "text": "Hey, could you pull up the file browser for me?",
+    "expect": "files"
+  },
+  {
+    "id": "F055",
+    "text": "Open the calculator and work out a 20% tip on $42.",
+    "expect": null
+  },
+  {
+    "id": "F056",
+    "text": "Which workspace is my browser window on?",
+    "expect": null
+  },
+  {
+    "id": "F057",
+    "text": "Bring up the system preferences panel.",
+    "expect": "settings"
+  },
+  {
+    "id": "F058",
+    "text": "How much charge have I got left on this laptop?",
+    "expect": "battery"
+  },
+  {
+    "id": "F059",
+    "text": "Start whatever I use to edit plain text.",
+    "expect": "editor"
+  },
+  {
+    "id": "F060",
+    "text": "Open a terminal in my Downloads folder.",
+    "expect": null
+  },
+  {
+    "id": "F061",
+    "text": "How much battery is left?",
+    "expect": "battery"
+  },
+  {
+    "id": "F062",
+    "text": "Did any of the system services fail? If so, which ones?",
+    "expect": "services"
+  },
+  {
+    "id": "F063",
+    "text": "Get me a shell I can type commands into.",
+    "expect": "terminal"
+  },
+  {
+    "id": "F064",
+    "text": "How many more gigs can I fit on the main drive?",
+    "expect": "disk"
+  },
+  {
+    "id": "F065",
+    "text": "It's a little dim in here. What do I have the display brightness set to?",
+    "expect": "brightness"
+  },
+  {
+    "id": "F066",
+    "text": "Open Chromium.",
+    "expect": null
+  },
+  {
+    "id": "F067",
+    "text": "Launch my video editor.",
+    "expect": null
+  },
+  {
+    "id": "F068",
+    "text": "Open a terminal.",
+    "expect": "terminal"
+  },
+  {
+    "id": "F069",
+    "text": "Fire up whatever I use for web links.",
+    "expect": "browser"
+  },
+  {
+    "id": "F070",
+    "text": "Which theme is my code editor using?",
+    "expect": null
+  },
+  {
+    "id": "F071",
+    "text": "Could you, uh, bring up a terminal window for me?",
+    "expect": "terminal"
+  },
+  {
+    "id": "F072",
+    "text": "I quite like this look. What's the theme called again?",
+    "expect": "theme"
+  },
+  {
+    "id": "F073",
+    "text": "When I click a web link, which program gets it by default?",
+    "expect": "defaults"
+  },
+  {
+    "id": "F074",
+    "text": "What's 18 percent of 56?",
+    "expect": null
+  },
+  {
+    "id": "F075",
+    "text": "What's my current desktop theme?",
+    "expect": "theme"
+  },
+  {
+    "id": "F076",
+    "text": "Could you get the default browser up for me real quick?",
+    "expect": "browser"
+  },
+  {
+    "id": "F077",
+    "text": "I need to check some numbers. Can you get a calculator up here?",
+    "expect": "calculator"
+  },
+  {
+    "id": "F078",
+    "text": "Open system settings.",
+    "expect": "settings"
+  },
+  {
+    "id": "F079",
+    "text": "Show me how much RAM my browser alone is using.",
+    "expect": null
+  },
+  {
+    "id": "F080",
+    "text": "What percentage of the graphics processor is busy?",
+    "expect": "gpu"
+  },
+  {
+    "id": "F081",
+    "text": "Open the file manager to my tax folder.",
+    "expect": null
+  },
+  {
+    "id": "F082",
+    "text": "Switch me to workspace 3.",
+    "expect": null
+  },
+  {
+    "id": "F083",
+    "text": "If the sound is muted, open system settings.",
+    "expect": null
+  },
+  {
+    "id": "F084",
+    "text": "Turn the volume down to about 20 percent.",
+    "expect": null
+  },
+  {
+    "id": "F085",
+    "text": "Which system daemons are in a failed state?",
+    "expect": "services"
+  },
+  {
+    "id": "F086",
+    "text": "Hey, can you get Chrome running for me?",
+    "expect": "chrome"
+  },
+  {
+    "id": "F087",
+    "text": "Restart the failed system services.",
+    "expect": null
+  },
+  {
+    "id": "F088",
+    "text": "Can you check, um, how much storage I've got left on this computer?",
+    "expect": "disk"
+  },
+  {
+    "id": "F089",
+    "text": "How do I check the volume without using the mouse?",
+    "expect": null
+  },
+  {
+    "id": "F090",
+    "text": "Where in settings can I change my default apps?",
+    "expect": null
+  },
+  {
+    "id": "F091",
+    "text": "Show me the logs for the failed system services.",
+    "expect": null
+  },
+  {
+    "id": "F092",
+    "text": "Why does GPU usage spike when I scroll?",
+    "expect": null
+  },
+  {
+    "id": "F093",
+    "text": "Show me how to change my desktop theme.",
+    "expect": null
+  },
+  {
+    "id": "F094",
+    "text": "Fire up Google's Chrome browser.",
+    "expect": "chrome"
+  },
+  {
+    "id": "F095",
+    "text": "Is my graphics card doing much right now?",
+    "expect": "gpu"
+  }
+]

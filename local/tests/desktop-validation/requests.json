@@ -1,0 +1,287 @@
+[
+  {
+    "id": "V001",
+    "text": "How many charge cycles has this battery been through?",
+    "expect": null
+  },
+  {
+    "id": "V002",
+    "text": "Which services start automatically at boot?",
+    "expect": null
+  },
+  {
+    "id": "V003",
+    "text": "How many processes are running?",
+    "expect": null
+  },
+  {
+    "id": "V004",
+    "text": "What’s my default shell?",
+    "expect": null
+  },
+  {
+    "id": "V005",
+    "text": "Switch to workspace 3.",
+    "expect": null
+  },
+  {
+    "id": "V006",
+    "text": "Launch the text editor.",
+    "expect": "editor"
+  },
+  {
+    "id": "V007",
+    "text": "I need a window where I can browse my files.",
+    "expect": "files"
+  },
+  {
+    "id": "V008",
+    "text": "Open the file manager.",
+    "expect": "files"
+  },
+  {
+    "id": "V009",
+    "text": "List open windows.",
+    "expect": "windows"
+  },
+  {
+    "id": "V010",
+    "text": "Minimize all my windows.",
+    "expect": null
+  },
+  {
+    "id": "V011",
+    "text": "What version of Chrome do I have?",
+    "expect": null
+  },
+  {
+    "id": "V012",
+    "text": "GPU utilization?",
+    "expect": "gpu"
+  },
+  {
+    "id": "V013",
+    "text": "Launch the default browser.",
+    "expect": "browser"
+  },
+  {
+    "id": "V014",
+    "text": "Take me to the settings for this computer, please.",
+    "expect": "settings"
+  },
+  {
+    "id": "V015",
+    "text": "Available RAM?",
+    "expect": "memory"
+  },
+  {
+    "id": "V016",
+    "text": "Switch to a light theme.",
+    "expect": null
+  },
+  {
+    "id": "V017",
+    "text": "How much RAM is installed in this laptop?",
+    "expect": null
+  },
+  {
+    "id": "V018",
+    "text": "How much memory is still available for apps?",
+    "expect": "memory"
+  },
+  {
+    "id": "V019",
+    "text": "Could you pop open a Chrome window?",
+    "expect": "chrome"
+  },
+  {
+    "id": "V020",
+    "text": "What’s 18% of 75?",
+    "expect": null
+  },
+  {
+    "id": "V021",
+    "text": "Which apps are eating up the most RAM?",
+    "expect": "processes"
+  },
+  {
+    "id": "V022",
+    "text": "Turn the speakers down a bit.",
+    "expect": null
+  },
+  {
+    "id": "V023",
+    "text": "How busy is my graphics card right now?",
+    "expect": "gpu"
+  },
+  {
+    "id": "V024",
+    "text": "Clear my browsing history.",
+    "expect": null
+  },
+  {
+    "id": "V025",
+    "text": "Screen brightness?",
+    "expect": "brightness"
+  },
+  {
+    "id": "V026",
+    "text": "Give me a blank editor window for plain text.",
+    "expect": "editor"
+  },
+  {
+    "id": "V027",
+    "text": "Which numbered desktop am I on?",
+    "expect": "workspace"
+  },
+  {
+    "id": "V028",
+    "text": "Turn off Bluetooth.",
+    "expect": null
+  },
+  {
+    "id": "V029",
+    "text": "Set Firefox as my default browser.",
+    "expect": null
+  },
+  {
+    "id": "V030",
+    "text": "What’s my display brightness set to?",
+    "expect": "brightness"
+  },
+  {
+    "id": "V031",
+    "text": "Top processes by CPU usage?",
+    "expect": "processes"
+  },
+  {
+    "id": "V032",
+    "text": "What’s my default text editor?",
+    "expect": null
+  },
+  {
+    "id": "V033",
+    "text": "Could you bring up a shell for me?",
+    "expect": "terminal"
+  },
+  {
+    "id": "V034",
+    "text": "What temperature is my GPU running at?",
+    "expect": null
+  },
+  {
+    "id": "V035",
+    "text": "Current theme?",
+    "expect": "theme"
+  },
+  {
+    "id": "V036",
+    "text": "Have I got my laptop speakers muted?",
+    "expect": "volume"
+  },
+  {
+    "id": "V037",
+    "text": "Have any of my system services failed?",
+    "expect": "services"
+  },
+  {
+    "id": "V038",
+    "text": "Battery percentage?",
+    "expect": "battery"
+  },
+  {
+    "id": "V039",
+    "text": "Laptop speaker volume?",
+    "expect": "volume"
+  },
+  {
+    "id": "V040",
+    "text": "What’s the biggest folder in my home directory?",
+    "expect": null
+  },
+  {
+    "id": "V041",
+    "text": "How much room have I got left on my drive?",
+    "expect": "disk"
+  },
+  {
+    "id": "V042",
+    "text": "Fire up my usual web browser, please.",
+    "expect": "browser"
+  },
+  {
+    "id": "V043",
+    "text": "Create a folder on my desktop called Receipts.",
+    "expect": null
+  },
+  {
+    "id": "V044",
+    "text": "Free disk space?",
+    "expect": "disk"
+  },
+  {
+    "id": "V045",
+    "text": "Open the calculator.",
+    "expect": "calculator"
+  },
+  {
+    "id": "V046",
+    "text": "Default web browser?",
+    "expect": "defaults"
+  },
+  {
+    "id": "V047",
+    "text": "Open system settings.",
+    "expect": "settings"
+  },
+  {
+    "id": "V048",
+    "text": "List failed services.",
+    "expect": "services"
+  },
+  {
+    "id": "V049",
+    "text": "Dim the screen a little.",
+    "expect": null
+  },
+  {
+    "id": "V050",
+    "text": "Current workspace number?",
+    "expect": "workspace"
+  },
+  {
+    "id": "V051",
+    "text": "Can you pull up a calculator for me?",
+    "expect": "calculator"
+  },
+  {
+    "id": "V052",
+    "text": "How much juice does my laptop have left?",
+    "expect": "battery"
+  },
+  {
+    "id": "V053",
+    "text": "Which app opens when I click an email address?",
+    "expect": "defaults"
+  },
+  {
+    "id": "V054",
+    "text": "What’s the name of the theme I’m using?",
+    "expect": "theme"
+  },
+  {
+    "id": "V055",
+    "text": "Start Google Chrome.",
+    "expect": "chrome"
+  },
+  {
+    "id": "V056",
+    "text": "What windows have I got open at the moment?",
+    "expect": "windows"
+  },
+  {
+    "id": "V057",
+    "text": "Open a terminal.",
+    "expect": "terminal"
+  }
+]

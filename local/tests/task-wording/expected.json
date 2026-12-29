@@ -1,0 +1,359 @@
+{
+ "In Work/Downloads Dump, can you sort the files into Invoices, Photos and Contracts folders?": {
+  "dir": "Work/Downloads Dump",
+  "folders": [
+   "Invoices",
+   "Photos",
+   "Contracts"
+  ]
+ },
+ "the Work/client_stuff folder is a mess. make folders called Proposals and Receipts and put each file where it belongs": {
+  "dir": "Work/client_stuff",
+  "folders": [
+   "Proposals",
+   "Receipts"
+  ]
+ },
+ "sort Work/2026 Q3 into Reports, Spreadsheets, Presentations and Other pls": {
+  "dir": "Work/2026 Q3",
+  "folders": [
+   "Reports",
+   "Spreadsheets",
+   "Presentations",
+   "Other"
+  ]
+ },
+ "I've got a pile of random things in Work/Inbox. Split them into two folders, Urgent and Archive, going by what the file names say.": {
+  "dir": "Work/Inbox",
+  "folders": [
+   "Urgent",
+   "Archive"
+  ]
+ },
+ "could you tidy up Work/Marketing? Images, Copy and Budgets as the folders": {
+  "dir": "Work/Marketing",
+  "folders": [
+   "Images",
+   "Copy",
+   "Budgets"
+  ]
+ },
+ "My boss wants Work/Project Falcon organised before friday. Put the files into Design, Legal and Meetings folders.": {
+  "dir": "Work/Project Falcon",
+  "folders": [
+   "Design",
+   "Legal",
+   "Meetings"
+  ]
+ },
+ "organize the files in Work/scans into Medical, Taxes, and Household folers": {
+  "dir": "Work/scans",
+  "folders": [
+   "Medical",
+   "Taxes",
+   "Household"
+  ]
+ },
+ "Work/Old Desktop - group everything into Documents / Pictures / Audio subfolders for me": {
+  "dir": "Work/Old Desktop",
+  "folders": [
+   "Documents",
+   "Pictures",
+   "Audio"
+  ]
+ },
+ "can you tidy up Work/Marlowe Dig? loads of stuff dumped in there, just group it by file type": {
+  "dir": "Work/Marlowe Dig",
+  "folders": null
+ },
+ "In Work/quillfeather I need everything split into Contracts, Sketches and Receipts folders pls": {
+  "dir": "Work/quillfeather",
+  "folders": [
+   "Contracts",
+   "Sketches",
+   "Receipts"
+  ]
+ },
+ "ok so the choir thing has gotten out of hand, people keep emailing me stuff and I just save it all into Work/Larkspur Choir. Could you sort it into Sheet Music, Rotas and Money? The treasurer is visiting thursday and I'd like to not look like a goblin": {
+  "dir": "Work/Larkspur Choir",
+  "folders": [
+   "Sheet Music",
+   "Rotas",
+   "Money"
+  ]
+ },
+ "sort Work/inbox_dump by type": {
+  "dir": "Work/inbox_dump",
+  "folders": null
+ },
+ "Work/Pemberton Orchard is a mess. Make folders for Harvest, Suppliers, Permits and put the files where they belnog": {
+  "dir": "Work/Pemberton Orchard",
+  "folders": [
+   "Harvest",
+   "Suppliers",
+   "Permits"
+  ]
+ },
+ "I can never find anything in Work/scans/november. Pdfs with pdfs, pictures with pictures, that sort of thing?": {
+  "dir": "Work/scans/november",
+  "folders": null
+ },
+ "two piles for Work/Tidewater: Active and Archived. thats it": {
+  "dir": "Work/Tidewater",
+  "folders": [
+   "Active",
+   "Archived"
+  ]
+ },
+ "would be lovely if Work/ferncastle wedding were organised into Venue, Catering, Flowers, Guests before I open it again": {
+  "dir": "Work/ferncastle wedding",
+  "folders": [
+   "Venue",
+   "Catering",
+   "Flowers",
+   "Guests"
+  ]
+ },
+ "downloads folder inside work, Work/Downloads, organize it by what kind of file each thing is": {
+  "dir": "Work/Downloads",
+  "folders": null
+ },
+ "rename the photos in Work/Site Visit to site_visit_01, site_visit_02 and so on, keep the extensions": {
+  "dir": "Work/Site Visit",
+  "first": "site_visit_01",
+  "last": null
+ },
+ "The pictures in Work/conference have awful camera names. Can you call them Conference 1, Conference 2, etc? don't change the file types": {
+  "dir": "Work/conference",
+  "first": "Conference 1",
+  "last": null
+ },
+ "number the photos in Work/product shots as product-001, product-002... keeping jpg as jpg and png as png": {
+  "dir": "Work/product shots",
+  "first": "product-001",
+  "last": null
+ },
+ "hey, in Work/Kitchen Reno rename all the images to kitchen_1, kitchen_2 and onwards": {
+  "dir": "Work/Kitchen Reno",
+  "first": "kitchen_1",
+  "last": null
+ },
+ "I need the Work/team_offsite photos in a clean series like offsite-01. Keep whatever format each one is.": {
+  "dir": "Work/team_offsite",
+  "first": "offsite-01",
+  "last": null
+ },
+ "Could you rename everything picture-wise in Work/listings/12 Oak St to OakSt_01, OakSt_02 etc": {
+  "dir": "Work/listings/12 Oak St",
+  "first": "OakSt_01",
+  "last": null
+ },
+ "photos in Work/damage claim need numbering for the insurer: claim-photo-1, claim-photo-2, same file types pls": {
+  "dir": "Work/damage claim",
+  "first": "claim-photo-1",
+  "last": null
+ },
+ "rename pics in Work/Museum to exhibit 01, exhibit 02 ... leave the endings alone": {
+  "dir": "Work/Museum",
+  "first": "exhibit 01",
+  "last": null
+ },
+ "rename the photos in Work/glacier trip to glacier-01, glacier-02 and so on": {
+  "dir": "Work/glacier trip",
+  "first": "glacier-01",
+  "last": null
+ },
+ "Work/Kiln Shots has 24 pictures with camera gibberish names. call them kiln-01 through kiln-24": {
+  "dir": "Work/Kiln Shots",
+  "first": "kiln-01",
+  "last": 24
+ },
+ "number everything in Work/moth survey as moth_001 upward, there should be moth_112 at the end": {
+  "dir": "Work/moth survey",
+  "first": "moth_001",
+  "last": 112
+ },
+ "the scans in Work/deeds need proper names, deed-1, deed-2, etc": {
+  "dir": "Work/deeds",
+  "first": "deed-1",
+  "last": null
+ },
+ "So my aunt sent all the reunion pics and they're named IMG_ whatever. They're in Work/reunion. Could you make them Bramblewood 01 onwards? I think theres 37 so it'd end at Bramblewood 37": {
+  "dir": "Work/reunion",
+  "first": "Bramblewood 01",
+  "last": 37
+ },
+ "Work/audio takes: rename to take-05 and count up to take-19": {
+  "dir": "Work/audio takes",
+  "first": "take-05",
+  "last": 19
+ },
+ "files in Work/saltmarsh should be saltmarsh-a1... no sorry, just saltmarsh-001 and up": {
+  "dir": "Work/saltmarsh",
+  "first": "saltmarsh-001",
+  "last": null
+ },
+ "can u renmae the stuff in Work/Pottery Listings to vase-10, vase-11 and onward": {
+  "dir": "Work/Pottery Listings",
+  "first": "vase-10",
+  "last": null
+ },
+ "nine invoices in Work/Oriel, label them oriel-inv-1 to oriel-inv-9": {
+  "dir": "Work/Oriel",
+  "first": "oriel-inv-1",
+  "last": 9
+ },
+ "there's a table in Work/annual_report.pdf, can you put it into a new spreadsheet?": {
+  "from": "Work/annual_report.pdf",
+  "to": null
+ },
+ "Copy the pricing table from Work/Vendors/quote_brightline.pdf into a fresh spreadsheet": {
+  "from": "Work/Vendors/quote_brightline.pdf",
+  "to": null
+ },
+ "I need the numbers in Work/lab results.pdf as a spreadsheet, just the table": {
+  "from": "Work/lab results.pdf",
+  "to": null
+ },
+ "could you pull the table out of Work/minutes/March board.pdf and make a new sheet with it": {
+  "from": "Work/minutes/March board.pdf",
+  "to": null
+ },
+ "Work/shipping_rates.pdf has a rate table. Retyping it would take forever, please get it into a new spreadsheet.": {
+  "from": "Work/shipping_rates.pdf",
+  "to": null
+ },
+ "make me a spreadsheet from the table inside Work/HR/holiday schedule.pdf": {
+  "from": "Work/HR/holiday schedule.pdf",
+  "to": null
+ },
+ "the sales figures table in Work/Q2-sales.pdf — new spreadsheet with it pls": {
+  "from": "Work/Q2-sales.pdf",
+  "to": null
+ },
+ "Finance sent Work/budget summary.pdf and I want to play with the figures. Copy its table into a new spreadsheet file.": {
+  "from": "Work/budget summary.pdf",
+  "to": null
+ },
+ "pull the table out of Work/harbour_fees.pdf into Work/harbour_fees.csv": {
+  "from": "Work/harbour_fees.pdf",
+  "to": "Work/harbour_fees.csv"
+ },
+ "I need the numbers in Work/Quarterly Yield.pdf as a spreadsheet": {
+  "from": "Work/Quarterly Yield.pdf",
+  "to": null
+ },
+ "Work/vendors/brindle.pdf has a price list. put it in Work/vendors/brindle-prices.csv": {
+  "from": "Work/vendors/brindle.pdf",
+  "to": "Work/vendors/brindle-prices.csv"
+ },
+ "the council sent the collection schedule as a pdf (of course). its at Work/bins2027.pdf, can I have it as csv": {
+  "from": "Work/bins2027.pdf",
+  "to": null
+ },
+ "extract table from Work/assay-results.pdf, save as Work/lab/assay.csv": {
+  "from": "Work/assay-results.pdf",
+  "to": "Work/lab/assay.csv"
+ },
+ "retyping Work/timetable_w3.pdf by hand is killing me, turn the table into a csv for me": {
+  "from": "Work/timetable_w3.pdf",
+  "to": null
+ },
+ "csv please: Work/Ostrander statement.pdf -> Work/ostrander.csv": {
+  "from": "Work/Ostrander statement.pdf",
+  "to": "Work/ostrander.csv"
+ },
+ "can you get the table out of Work/menu costing.pdf? I want to mess with teh figures in a spreadsheet": {
+  "from": "Work/menu costing.pdf",
+  "to": null
+ },
+ "Treasurer wants the raffle totals in Work/raffle.csv, they're currently stuck inside Work/raffle_report.pdf": {
+  "from": "Work/raffle_report.pdf",
+  "to": "Work/raffle.csv"
+ },
+ "find the Total Due in Work/invoice_4471.txt and write it into Work/payments.txt": {
+  "label": "total due",
+  "from": "Work/invoice_4471.txt",
+  "to": "Work/payments.txt"
+ },
+ "Can you grab the deposit amount from Work/lease notes.txt and put it in Work/summary.txt?": {
+  "label": "deposit",
+  "from": "Work/lease notes.txt",
+  "to": "Work/summary.txt"
+ },
+ "in Work/quote.txt there's a line for Labour. copy that amount into Work/estimate_totals.txt": {
+  "label": "labour",
+  "from": "Work/quote.txt",
+  "to": "Work/estimate_totals.txt"
+ },
+ "I need the \"Balance Outstanding\" figure from Work/acme_statement.txt added to Work/followups.txt": {
+  "label": "balance outstanding",
+  "from": "Work/acme_statement.txt",
+  "to": "Work/followups.txt"
+ },
+ "whats the Grand Total in Work/catering order.txt? write it into Work/event budget.txt": {
+  "label": "grand total",
+  "from": "Work/catering order.txt",
+  "to": "Work/event budget.txt"
+ },
+ "Take the Net Pay amount from Work/payslip_nov.txt and drop it into Work/records.txt": {
+  "label": "net pay",
+  "from": "Work/payslip_nov.txt",
+  "to": "Work/records.txt"
+ },
+ "copy the shipping fee listed in Work/order-889.txt over to Work/expenses.txt pls": {
+  "label": "shipping fee",
+  "from": "Work/order-889.txt",
+  "to": "Work/expenses.txt"
+ },
+ "My accountant only wants the VAT amount. It's in Work/december_bill.txt, please write it into Work/for_accountant.txt.": {
+  "label": "vat",
+  "from": "Work/december_bill.txt",
+  "to": "Work/for_accountant.txt"
+ },
+ "grab the booking reference from Work/ferry.txt and put it in Work/trip notes.txt": {
+  "label": "booking reference",
+  "from": "Work/ferry.txt",
+  "to": "Work/trip notes.txt"
+ },
+ "the wifi password is in Work/router_info.txt, copy it into Work/guest card.txt": {
+  "label": "wifi password",
+  "from": "Work/router_info.txt",
+  "to": "Work/guest card.txt"
+ },
+ "Work/quote-hollis.txt has a Total line. I need that figure written into Work/budget.txt": {
+  "label": "total",
+  "from": "Work/quote-hollis.txt",
+  "to": "Work/budget.txt"
+ },
+ "take the serial numbr from Work/kiln manual.txt into Work/warranty.txt": {
+  "label": "serial",
+  "from": "Work/kiln manual.txt",
+  "to": "Work/warranty.txt"
+ },
+ "I'm filling in the insurance thing later, so could you fetch the policy number out of Work/insure/old.txt and drop it in Work/insure/claim.txt": {
+  "label": "policy number",
+  "from": "Work/insure/old.txt",
+  "to": "Work/insure/claim.txt"
+ },
+ "due date from Work/brief.txt -> Work/todo.txt": {
+  "label": "due date",
+  "from": "Work/brief.txt",
+  "to": "Work/todo.txt"
+ },
+ "Could you write the vet's phone number (its in Work/pets/Biscuit.txt) into Work/pets/sitter.txt?": {
+  "label": "phone",
+  "from": "Work/pets/Biscuit.txt",
+  "to": "Work/pets/sitter.txt"
+ },
+ "Work/delivery.txt says the tracking code somewhere. stick it in Work/chase-up.txt": {
+  "label": "tracking",
+  "from": "Work/delivery.txt",
+  "to": "Work/chase-up.txt"
+ },
+ "Need the IBAN from Work/Vantongeren.txt added to Work/payments.txt": {
+  "label": "iban",
+  "from": "Work/Vantongeren.txt",
+  "to": "Work/payments.txt"
+ }
+}

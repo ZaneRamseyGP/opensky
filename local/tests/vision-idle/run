@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "$0")"
+ulimit -c 0
+if [[ $# == 0 ]]; then set -- mock; fi
+mode=$1
+candidate="$PWD"
+if [[ ! -f $candidate/vision_host.py ]]; then candidate="$PWD/../../vision"; fi
+app=$(realpath "$PWD/../../..")
+dependencies=()
+if [[ $mode == mock || $mode == host-gpu || ${3:-} == runtime ]]; then
+  dependencies=(--ro-bind "$app/app" /cases/app
+                --ro-bind "$app/node_modules/ws" /cases/node_modules/ws
+                --ro-bind "$app/node_modules/electron" /cases/app/node_modules/electron
+                --symlink /cases/app/node_modules/electron/dist /electron
+                --ro-bind "$PWD/../../intent.js" /cases/app/intent.js
+                --ro-bind "$PWD/../../live/polite.js" /cases/app/live/polite.js
+                --ro-bind "$PWD/../../live/model-view.js" /cases/app/live/model-view.js
+                --ro-bind "$PWD/../../live/visual-shapes.js" /cases/app/live/visual-shapes.js
+                --ro-bind "$PWD/../../test-local-vision.cjs" /cases/app/test-local-vision.cjs
+                --symlink /tmp/vision-fixture /cases/app/vision)
+fi
+device=()
+if [[ $mode == gpu || $mode == cpu_visible || $mode == host-gpu ]]; then device=(--dev-bind /dev/dri/renderD128 /dev/dri/renderD128); fi
+exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
+ --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib /lib64 \
+ --ro-bind /sys /sys --proc /proc --dev /dev "${device[@]}" --tmpfs /tmp --tmpfs /sandbox \
+ --setenv PATH /usr/bin --setenv HOME /sandbox --setenv XDG_RUNTIME_DIR /tmp \
+ --setenv LANG C.UTF-8 --setenv PYTHONDONTWRITEBYTECODE 1 \
+ --ro-bind "$HOME/.local/share/muse-glimmer/llama-b13520" /llama \
+ --ro-bind "$(realpath ../../vision/Qwen3-VL-2B-Instruct-Q4_K_M.gguf)" /model/Qwen3-VL-2B-Instruct-Q4_K_M.gguf \
+ --ro-bind "$(realpath ../../vision/mmproj-F16.gguf)" /model/mmproj-F16.gguf \
+ "${dependencies[@]}" --ro-bind "$PWD" /lab --ro-bind "$candidate/serve" /model/serve --ro-bind "$candidate/vision_host.py" /model/vision_host.py --chdir /model \
+ /usr/bin/bash -c '
+   case "$1" in
+     help) exec /llama/llama-server --help ;;
+     mock|host-gpu|host-cpu) exec python -u /lab/integration.py "$@" ;;
+     *) exec python -u /lab/bench.py "$@" ;;
+   esac' lab "$@"
